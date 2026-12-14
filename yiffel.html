@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset="utf-8"/><title>yiffel38</title><style>
+<!doctype html><html><head><meta charset="utf-8"/><title>yiffel40</title><style>
   body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#c0c0c0;display:flex;align-items:center;justify-content:center;min-height:100vh}
   .vb-window{background:#f0f0f0;border:1px solid #888;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;overflow:hidden}
   .vb-titlebar{background:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;padding:6px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;-webkit-app-region:drag;user-select:none}
@@ -151,7 +151,7 @@
 .vb-runtime-error button:focus-visible{outline:3px solid var(--vb-error-foreground);outline-offset:2px;}
 </style><script>(function(){var p=(navigator.platform||"")+" "+(navigator.userAgent||"");var os="win";if(/Mac|iPhone|iPad/i.test(p))os="mac";else if(/Linux|X11/i.test(p)&&!/Android/i.test(p))os="linux";document.documentElement.dataset.os=os;})();</script></head>
 <body><div class="vb-window" style="width:600px">
-  <div class="vb-titlebar" data-ctl-style="auto" style=""><span class="vb-title-text"><span>yiffel38</span></span></div>
+  <div class="vb-titlebar" data-ctl-style="auto" style=""><span class="vb-title-text"><span>yiffel40</span></span></div>
   <div class="vb-canvas" style="width:600px;height:500px;background:#f0f0f0">
     <button id="Button1" class="vb-btn vb-btn-standard" data-btn-style="Standard" style="position:absolute;left:500px;top:201px;width:80px;height:32px;font-family:Segoe UI;font-size:16px;flex-direction:row;"><span>dice!</span></button>
     <label class="vb-check" style="position:absolute;left:31px;top:165px;width:100px;height:20px;opacity:.5;pointer-events:none;font-family:Segoe UI;font-size:13px;"><input id="CheckBox1" disabled type="checkbox" /> hold</label>
@@ -1521,6 +1521,9 @@ async function sum3(){
    x=0
    if (__val(__get("Label65","Text"))>__val(__get("Label76","Text"))) {
     __set("Label76", "Text", __get("Label65","Text"));
+   if (__val(__get("Label65","Text"))>__val(__get("Label74","Text"))) {
+    __set("Label74", "Text", __get("Label65","Text"));
+}
 }
 } else {
     await newround();
@@ -1577,9 +1580,10 @@ async function soundchoose(){
  await Sound.Beep(640,32);
 }
 async function newgame(){
-let gamescr, question, answer, info;
-/* shared gamescr */
+let question, answer, info;
+//Dim gamescr As Integer
 gamescr=0
+__set("Label66", "Text", "round 0/13");
 /* shared question */
 /* shared answer */
 /* shared info */
@@ -1621,7 +1625,8 @@ __set("Label61", "Text", "-");
 __set("Label62", "Text", "-");
 __set("Label63", "Text", "-");
 x=0
-gamescr=0
+//gamescr=0
+__set("Label66", "Text", "game " + String(gamescr) + "/13");
 }
 document.addEventListener("DOMContentLoaded", async function(){
 try{
@@ -2642,10 +2647,15 @@ await sum2();
 });})();
 (function(){var el=__$("Button5"); if(el) el.addEventListener("click", async function(event){
 try{
-question="do you really want to end the game?"
-await __showForm("Form2", true);
-if (answer==="yes") {
- await newgame();
+//
+if (gamescr>0 && gamescr<13 || x>0) {
+ question="do you really want to start a new game?"
+ await __showForm("Form2", true);
+ if (answer==="yes") {
+  await newgame();
+}
+} else {
+  await newgame();
 }
 }catch(e){__vbRuntimeError("Button5.Click", e);}
 });})();
