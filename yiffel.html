@@ -243,7 +243,7 @@
     <label id="Label75" class="vb-label" style="position:absolute;left:141px;top:178px;width:80px;height:20px;color:#000000;font-family:Segoe UI;font-size:13px;">session record:</label>
     <label id="Label76" class="vb-label" style="position:absolute;left:225px;top:178px;width:30px;height:20px;color:#039105;font-family:Segoe UI;font-size:13px;">0</label>
     <button id="Button12" class="vb-btn vb-btn-standard" data-btn-style="Standard" style="position:absolute;left:116px;top:152px;width:80px;height:20px;font-family:Segoe UI;font-size:13px;flex-direction:row;"><span>restart app</span></button>
-    <button id="Button15" class="vb-btn vb-btn-standard" data-btn-style="Standard" style="position:absolute;left:7px;top:181px;width:16px;height:16px;font-family:Segoe UI;font-size:13px;flex-direction:row;"><span>?</span></button>
+    <button id="Button15" class="vb-btn vb-btn-standard" data-btn-style="Standard" style="position:absolute;left:7px;top:182px;width:17px;height:16px;font-family:Segoe UI;font-size:13px;flex-direction:row;"><span>?</span></button>
   </div>
 </div>
 <div id="__vb_modal_bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35)"></div><div id="__vb_dock"></div>
@@ -3072,7 +3072,7 @@ __closeForm("Form4")
 });})();
 __formLoad["Form5"] = async function(){
 try{
-reply = await __httpGet("http://dreamlo.com/lb/6b2164d98f40bb1b94e74eae/pipe")
+reply = await __httpGet("https://dreamlo.com/lb/6b2164d98f40bb1b94e74eae/pipe")
 if (__httpError() !== "") {
   alert("Could not load world record! - " + __httpError());
 } else {
@@ -3089,7 +3089,7 @@ __closeForm("Form5")
 });})();
 (function(){var el=__$("Button14"); if(el) el.addEventListener("click", async function(event){
 try{
-reply = await __httpGet("http://dreamlo.com/lb/6b2164d98f40bb1b94e74eae/pipe")
+reply = await __httpGet("https://dreamlo.com/lb/6b2164d98f40bb1b94e74eae/pipe")
 if (__httpError() !== "") {
   alert("Could not load world record! - " + __httpError());
 } else {
@@ -3112,9 +3112,9 @@ if (__val(number)>999) {
  number="999"
 }
 __set("TextBox2", "Text", number);
-reply = await __httpGet("http://dreamlo.com/lb/12k_uyWujkyMTEHtBPMhwwuNMSmvzx-EmwrRqzXinyYw/clear")
-reply = await __httpGet("http://dreamlo.com/lb/12k_uyWujkyMTEHtBPMhwwuNMSmvzx-EmwrRqzXinyYw/add/yiffel/" + number)
-reply = await __httpGet("http://dreamlo.com/lb/6b2164d98f40bb1b94e74eae/pipe")
+reply = await __httpGet("https://dreamlo.com/lb/12k_uyWujkyMTEHtBPMhwwuNMSmvzx-EmwrRqzXinyYw/clear")
+reply = await __httpGet("https://dreamlo.com/lb/12k_uyWujkyMTEHtBPMhwwuNMSmvzx-EmwrRqzXinyYw/add/yiffel/" + number)
+reply = await __httpGet("https://dreamlo.com/lb/6b2164d98f40bb1b94e74eae/pipe")
 if (__httpError() !== "") {
  alert("Could not save world record! - " + __httpError());
 } else {
