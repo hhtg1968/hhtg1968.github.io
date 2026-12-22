@@ -1,0 +1,2022 @@
+<!doctype html><html><head><meta charset="utf-8"/><title>primZ8js4</title><style>
+  body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#c0c0c0;display:flex;align-items:center;justify-content:center;min-height:100vh}
+  .vb-window{background:#f0f0f0;border:1px solid #888;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:6px;overflow:hidden}
+  .vb-titlebar{background:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;padding:6px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;-webkit-app-region:drag;user-select:none}
+  .vb-titlebar .vb-title-text{flex:1;min-width:0;display:flex;align-items:center;overflow:hidden}
+  .vb-titlebar .vb-title-text>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Window controls (Windows/Linux style: glyph buttons on the right) */
+  .vb-winctl{display:flex;align-items:center;gap:0;margin-left:8px;-webkit-app-region:no-drag}
+  .vb-winctl button{-webkit-app-region:no-drag;background:transparent;color:inherit;border:0;width:30px;height:22px;line-height:22px;padding:0;font-size:13px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:3px}
+  .vb-winctl button:hover{background:rgba(255,255,255,.18)}
+  .vb-winctl button[data-act="close"]:hover{background:#e81123;color:#fff}
+  /* Disabled buttons: hidden by default (Windows/Linux native behaviour - omit entirely) */
+  .vb-winctl button[data-enabled="0"]{display:none}
+  /* Mac native behaviour: keep the dot, render grey, non-interactive */
+  html[data-os="mac"] .vb-winctl button[data-enabled="0"],
+  .vb-winctl[data-style="mac"] button[data-enabled="0"]{display:inline-flex !important;background:#c8c8c8 !important;cursor:default;pointer-events:none}
+  html[data-os="mac"] .vb-winctl:hover button[data-enabled="0"],
+  .vb-winctl[data-style="mac"]:hover button[data-enabled="0"]{color:transparent}
+  /* Mac style: three colored dots on the LEFT */
+  html[data-os="mac"] .vb-winctl,
+  .vb-winctl[data-style="mac"]{order:-1;margin:0 10px 0 0;gap:6px}
+  html[data-os="mac"] .vb-winctl button,
+  .vb-winctl[data-style="mac"] button{width:12px;height:12px;border-radius:50%;padding:0;font-size:9px;color:transparent;line-height:1}
+  html[data-os="mac"] .vb-winctl button[data-act="close"],
+  .vb-winctl[data-style="mac"] button[data-act="close"]{background:#ff5f57;order:1}
+  html[data-os="mac"] .vb-winctl button[data-act="min"],
+  .vb-winctl[data-style="mac"] button[data-act="min"]{background:#febc2e;order:2}
+  html[data-os="mac"] .vb-winctl button[data-act="max"],
+  .vb-winctl[data-style="mac"] button[data-act="max"]{background:#28c840;order:3}
+  html[data-os="mac"] .vb-winctl:hover button,
+  .vb-winctl[data-style="mac"]:hover button{color:rgba(0,0,0,.5)}
+  html[data-os="mac"] .vb-winctl button[data-act="close"]:hover,
+  .vb-winctl[data-style="mac"] button[data-act="close"]:hover{background:#ff5f57}
+  /* Mac titlebar chrome (light, centered title, traffic lights on left) */
+  html[data-os="mac"] .vb-titlebar,
+  .vb-titlebar[data-ctl-style="mac"]{background:linear-gradient(180deg,#ececec,#d5d5d5) !important;color:#1d1d1f !important;border-bottom:1px solid #b5b5b5;padding:8px 12px;font-size:13px;font-weight:600;position:relative;min-height:24px}
+  html[data-os="mac"] .vb-titlebar .vb-title-text,
+  .vb-titlebar[data-ctl-style="mac"] .vb-title-text{justify-content:center;text-align:center}
+  html[data-os="mac"] .vb-titlebar .vb-winctl,
+  .vb-titlebar[data-ctl-style="mac"] .vb-winctl{position:absolute;left:12px;top:50%;transform:translateY(-50%);margin:0}
+  /* Linux titlebar: center title across full width (icon + text together) */
+  html[data-os="linux"] .vb-titlebar,
+  .vb-titlebar[data-ctl-style="linux"]{position:relative}
+  html[data-os="linux"] .vb-titlebar .vb-title-text,
+  .vb-titlebar[data-ctl-style="linux"] .vb-title-text{position:static;flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:6px}
+  html[data-os="linux"] .vb-titlebar .vb-title-text>span,
+  .vb-titlebar[data-ctl-style="linux"] .vb-title-text>span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html[data-os="linux"] .vb-titlebar .vb-winctl,
+  .vb-titlebar[data-ctl-style="linux"] .vb-winctl{margin-left:auto;position:relative;z-index:1}
+  /* Linux style: same order as Windows, but close is a coloured circle with white X */
+  html[data-os="linux"] .vb-winctl button[data-act="close"],
+  .vb-winctl[data-style="linux"] button[data-act="close"]{width:16px;height:16px;border-radius:50%;background:#2eb5e5;color:#fff;font-size:10px;margin-left:4px}
+  html[data-os="linux"] .vb-winctl button[data-act="close"]:hover,
+  .vb-winctl[data-style="linux"] button[data-act="close"]:hover{background:#2eb5e5;filter:brightness(1.1)}
+  .vb-winctl[data-style="linux"][data-flavour="ubuntu"] button[data-act="close"]{background:#e95420}
+  .vb-winctl[data-style="linux"][data-flavour="ubuntu"] button[data-act="close"]:hover{background:#e95420;filter:brightness(1.1)}
+  /* Auto-detect titlebar colours: apply the standard per-OS palette when the user picked "Auto" */
+  html[data-os="win"] .vb-titlebar[data-ctl-style="auto"]{background:#143359;color:#fff}
+  html[data-os="linux"] .vb-titlebar[data-ctl-style="auto"]{background:#EBEBED;color:#3A2326}
+  /* mac auto is already covered by html[data-os="mac"] .vb-titlebar above (with !important) */
+  /* "Simulated maximized" hint for browser preview */
+  body.vb-sim-max .vb-window{width:100vw !important;height:100vh !important;border-radius:0;box-shadow:none}
+  body.vb-sim-max .vb-window:not(.vb-subform) .vb-canvas{width:100% !important;height:calc(100vh - 34px) !important}
+  .vb-canvas{position:relative}
+  .vb-subform{box-shadow:0 12px 36px rgba(0,0,0,.4)}
+  .vb-subform-tb{-webkit-app-region:no-drag !important;cursor:move;justify-content:space-between !important}
+  .vb-subform-close{-webkit-app-region:no-drag;background:transparent;border:0;color:inherit;font-size:13px;cursor:pointer;padding:0 4px;border-radius:3px}
+  .vb-subform-close:hover{background:#e81123;color:#fff}
+  .vb-subform .vb-winctl{-webkit-app-region:no-drag}
+  .vb-subform.vb-sub-max{width:100vw !important;height:100vh !important}
+  .vb-subform.vb-sub-max .vb-canvas{width:100% !important;height:calc(100vh - 34px) !important}
+  #__vb_dock{position:fixed;left:8px;bottom:8px;display:flex;gap:6px;z-index:99999}
+  .vb-dock-chip{font:12px system-ui,sans-serif;padding:4px 10px;border-radius:6px;border:1px solid #888;background:#f3f3f3;color:#222;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .vb-dock-chip:hover{background:#fff}
+
+  .vb-icon{display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+  .vb-btn{background:#e1e1e1;border:1px solid #999;border-radius:3px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:2px 8px;box-sizing:border-box}
+  .vb-btn:hover:not(:disabled){background:#d0e4ff;border-color:#2563eb}
+  .vb-btn[data-default="1"]:not(:disabled){border-color:#2563eb;box-shadow:inset 0 0 0 1px #2563eb}
+  .vb-btn:disabled,.vb-input:disabled{color:#888;cursor:not-allowed;opacity:.6}
+  .vb-btn-bevel{background:#e1e1e1;border:3px outset #d4d0c8;border-radius:2px}
+  .vb-btn-bevel:active:not(:disabled){border-style:inset}
+  .vb-btn-bevel:hover:not(:disabled){background:#e8e8e8;border-color:#d4d0c8}
+  .vb-btn-command{background:#d4d0c8;border:2px solid;border-color:#fff #808080 #808080 #fff;border-radius:0}
+  .vb-btn-command:active:not(:disabled){border-color:#808080 #fff #fff #808080}
+  .vb-btn-command:hover:not(:disabled){background:#dcd8d0;border-color:#fff #808080 #808080 #fff}
+  .vb-btn-link{background:transparent;border:0;color:#2563eb;text-decoration:underline;padding:0}
+  .vb-btn-link:hover:not(:disabled){background:transparent;border:0;color:#1d4ed8}
+  .vb-btn-image{padding:2px}
+  select.vb-input:disabled{background:#f0f0f0;opacity:1;color:#888}
+  .vb-tree[data-disabled="1"],.vb-listview[data-disabled="1"]{background:#f0f0f0;color:#888;cursor:not-allowed;pointer-events:none}
+  .vb-listview[data-disabled="1"] th{background:#e0e0e0;color:#888}
+  .vb-listview[data-disabled="1"] tr.vb-lv-sel td,.vb-tree[data-disabled="1"] .vb-tv-sel>.vb-tv-label{background:#b8b8b8;color:#fff}
+
+  .vb-label{display:flex;align-items:center;font-size:13px;color:#222}
+  .vb-input{border:1px solid #888;background:#fff;border-radius:2px;padding:2px 6px;font-size:13px;box-sizing:border-box}
+  .vb-check{display:flex;align-items:center;gap:6px;font-size:13px}
+  .vb-img{border:1px dashed #888;background:#fafafa;display:flex;align-items:center;justify-content:center;font-size:12px;color:#666}
+  .vb-group{border:1px solid #888;border-radius:3px;font-size:12px;color:#333}
+  .vb-progress{background:#e0e0e0;border:1px solid #888;border-radius:3px;overflow:hidden}
+  .vb-progress>div{height:100%;background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
+  .vb-range{width:100%}
+  .vb-tree{border:1px solid #888;background:#fff;border-radius:2px;overflow:auto;font-size:12px;padding:4px;box-sizing:border-box}
+  .vb-tree li{list-style:none}
+  .vb-tree .vb-tv-sel>.vb-tv-label{background:#2563eb;color:#fff}
+  .vb-listview{border:1px solid #888;background:#fff;border-radius:2px;overflow:auto;font-size:12px;box-sizing:border-box}
+  .vb-listview table{width:100%;border-collapse:collapse}
+  .vb-listview th,.vb-listview td{border:1px solid #ccc;padding:2px 6px;text-align:left}
+  .vb-listview th{background:#e8e8e8;font-weight:600;position:sticky;top:0}
+  .vb-listview tr{cursor:pointer}
+  .vb-listview tr.vb-lv-sel td{background:#2563eb;color:#fff}
+  .vb-menubar{background:#f0f0f0;border:1px solid #888;border-radius:2px;display:flex;align-items:stretch;font-size:12px;box-sizing:border-box;overflow:visible}
+  .vb-menu{position:relative;padding:0 10px;display:flex;align-items:center;cursor:pointer;user-select:none}
+  .vb-menu:hover:not(.vb-menu-disabled){background:#d0e4ff}
+  .vb-menu-disabled{color:#888;cursor:default;opacity:.6}
+  .vb-menu-pop{display:none;position:absolute;top:100%;left:0;min-width:160px;margin:0;padding:2px 0;list-style:none;background:#fff;border:1px solid #888;box-shadow:0 4px 10px rgba(0,0,0,.18);z-index:1000}
+  .vb-menu.vb-menu-open>.vb-menu-pop{display:block}
+  .vb-menu-sub{top:-3px;left:100%}
+  .vb-mi{position:relative;padding:4px 12px 4px 8px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .vb-mi:hover:not(.vb-mi-disabled):not(.vb-mi-sep){background:#2563eb;color:#fff}
+  .vb-mi-disabled{color:#888;cursor:default;opacity:.6}
+  .vb-mi-sep{height:1px;background:#ccc;margin:4px 6px;padding:0;cursor:default;display:block}
+  .vb-mi-icon{display:inline-block;width:18px;text-align:center;flex-shrink:0}
+  .vb-mi-label{flex:1}
+  .vb-mi-shortcut{margin-left:24px;color:#666;font-size:11px}
+  .vb-mi:hover:not(.vb-mi-disabled):not(.vb-mi-sep) .vb-mi-shortcut{color:#e8eefc}
+  .vb-mi-parent>.vb-mi-label::after{content:" \25B8";color:#888;margin-left:6px}
+  .vb-mi-parent:hover:not(.vb-mi-disabled)>.vb-mi-label::after{color:#fff}
+  .vb-mi-parent.vb-mi-open>.vb-menu-sub{display:block}
+  /* Reset inherited hover color/background so nested submenu items stay readable
+     when the parent <li> is hovered (parent's color:#fff would otherwise cascade). */
+  .vb-menu-sub{color:#000;background:#fff}
+  .vb-menu-sub .vb-mi{color:#000;background:transparent}
+  .vb-menu-sub .vb-mi-shortcut{color:#666}
+  .vb-menu-sub .vb-mi:hover:not(.vb-mi-disabled):not(.vb-mi-sep){background:#2563eb;color:#fff}
+  .vb-menu-sub .vb-mi:hover:not(.vb-mi-disabled):not(.vb-mi-sep) .vb-mi-shortcut{color:#e8eefc}
+  .vb-menu-sub .vb-mi-disabled{color:#888}
+  .vb-tabs{display:flex;flex-direction:column;border:1px solid #888;border-radius:3px;background:#fff;overflow:hidden;box-sizing:border-box}
+  .vb-tabs[data-disabled="1"]{opacity:.6;pointer-events:none}
+  .vb-tab-heads{display:flex;background:#ececec;border-bottom:1px solid #888;flex-shrink:0}
+  .vb-tab-head{background:transparent;border:0;border-right:1px solid #c8c8c8;padding:4px 12px;cursor:pointer;font:inherit;color:#444}
+  .vb-tab-head:hover:not(:disabled){background:#e0eaff}
+  .vb-tab-head.vb-tab-active{background:#fff;color:#000;font-weight:600;box-shadow:inset 0 -2px 0 #2563eb}
+  .vb-tab-body{flex:1;position:relative;overflow:auto}
+  .vb-tab-pane{display:none;padding:8px;color:#555}
+  .vb-tab-pane.vb-tab-active{display:block}
+
+:root{--vb-error-background:#a31515;--vb-error-foreground:#fff;--vb-error-border:#ffb4b4;--vb-error-shadow:0 4px 18px #0005;}
+#__vb_err_box{position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;font:15px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;letter-spacing:0;text-align:left;}
+.vb-runtime-error{background:var(--vb-error-background);color:var(--vb-error-foreground);border:2px solid var(--vb-error-border);border-radius:6px;padding:14px 60px 14px 16px;position:relative;box-shadow:var(--vb-error-shadow);flex-shrink:0;overflow-wrap:anywhere;}
+.vb-runtime-error strong{display:block;font-size:17px;margin-bottom:4px;}
+.vb-runtime-error button{position:absolute;right:8px;top:8px;width:44px;height:44px;background:transparent;color:inherit;border:1px solid var(--vb-error-border);border-radius:4px;font:28px/1 system-ui,sans-serif;cursor:pointer;}
+.vb-runtime-error button:focus-visible{outline:3px solid var(--vb-error-foreground);outline-offset:2px;}
+</style><script>(function(){var p=(navigator.platform||"")+" "+(navigator.userAgent||"");var os="win";if(/Mac|iPhone|iPad/i.test(p))os="mac";else if(/Linux|X11/i.test(p)&&!/Android/i.test(p))os="linux";document.documentElement.dataset.os=os;})();</script></head>
+<body><div class="vb-window" style="width:298px">
+  <div class="vb-titlebar" data-ctl-style="auto" style=""><span class="vb-title-text"><span>primZ8js4</span></span></div>
+  <div class="vb-canvas" style="width:298px;height:152px;background:#f0f0f0">
+    <label id="Label1" class="vb-label" style="position:absolute;left:18px;top:12px;width:122px;height:18px;color:#000000;font-family:Segoe UI;font-size:13px;">Primzahlen suchen bis:</label>
+    <input id="TextBox1" class="vb-input" style="position:absolute;left:146px;top:8px;width:140px;height:26px;background:#FFFFFF;color:#000000;font-family:Segoe UI;font-size:13px;" value="10000" placeholder="" />
+    <label id="Label2" class="vb-label" style="position:absolute;left:18px;top:48px;width:128px;height:18px;color:#000000;font-family:Segoe UI;font-size:13px;">Anzahl der Primzahlen:</label>
+    <label id="Label3" class="vb-label" style="position:absolute;left:146px;top:46px;width:108px;height:21px;color:#000000;font-family:Segoe UI;font-size:13px;">0</label>
+    <label id="Label4" class="vb-label" style="position:absolute;left:18px;top:67px;width:80px;height:20px;color:#000000;font-family:Segoe UI;font-size:13px;">Dauer:</label>
+    <label id="Label5" class="vb-label" style="position:absolute;left:146px;top:67px;width:108px;height:20px;color:#000000;font-family:Segoe UI;font-size:13px;">0</label>
+    <button id="Button1" class="vb-btn vb-btn-standard" data-btn-style="Standard" data-default="0" style="position:absolute;left:170px;top:95px;width:116px;height:20px;font-family:Segoe UI;font-size:13px;flex-direction:row;"><span>Suchen BASIC</span></button>
+    <button id="Button2" class="vb-btn vb-btn-standard" data-btn-style="Standard" data-default="0" style="position:absolute;left:9px;top:117px;width:44px;height:19px;font-family:Segoe UI;font-size:13px;flex-direction:row;"><span>Quit</span></button>
+    <label id="Label6" class="vb-label" style="position:absolute;left:24px;top:86px;width:170px;height:19px;color:#000000;font-family:Segoe UI;font-size:13px;">suche...</label>
+    <label id="Label7" class="vb-label" style="position:absolute;left:265px;top:67px;width:21px;height:20px;color:#000000;font-family:Segoe UI;font-size:13px;">sec.</label>
+    <button id="Button3" class="vb-btn vb-btn-standard" data-btn-style="Standard" data-default="0" style="position:absolute;left:180px;top:124px;width:96px;height:20px;font-family:Segoe UI;font-size:13px;flex-direction:row;"><span>Suchen JS</span></button>
+  </div>
+</div>
+
+<script>
+var ICON_LIBRARY={"Info":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6M12 7v1\"/>","Warning":"<path d=\"M12 3 22 21H2ZM12 9v5M12 17v1\"/>","Error":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 8 8 8m0-8-8 8\"/>","Success":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m7 12 3 3 7-7\"/>","Question":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 8a3 3 0 0 1 6 0c0 3-3 2-3 5M12 16v1\"/>","ArrowLeft":"<path d=\"M20 12H4m7-7-7 7 7 7\"/>","ArrowRight":"<path d=\"M4 12h16m-7-7 7 7-7 7\"/>","ArrowUp":"<path d=\"M12 20V4m-7 7 7-7 7 7\"/>","ArrowDown":"<path d=\"M12 4v16m-7-7 7 7 7-7\"/>","Home":"<path d=\"m2 11 10-8 10 8M5 9v12h5v-7h4v7h5V9\"/>","Settings":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/>","Save":"<path d=\"M3 3h15l3 3v15H3ZM7 3v6h9V3M7 21v-8h10v8\"/>","Folder":"<path d=\"M2 6V4h7l3 3h10v13H2ZM2 10h20\"/>","File":"<path d=\"M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h8\"/>","Search":"<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"m15 15 7 7\"/>","Plus":"<path d=\"M12 3v18M3 12h18\"/>","Minus":"<path d=\"M3 12h18\"/>","Close":"<path d=\"m5 5 14 14M19 5 5 19\"/>","Edit":"<path d=\"m3 17 13-13 4 4L7 21H3Zm10-10 4 4\"/>","Trash":"<path d=\"M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7\"/>","Play":"<path d=\"m6 3 15 9-15 9Z\"/>","Pause":"<path d=\"M5 3h4v18H5ZM15 3h4v18h-4Z\"/>","Stop":"<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1\"/>","Refresh":"<path d=\"M20 8a9 9 0 0 0-15-3L2 8m0-6v6h6M4 16a9 9 0 0 0 15 3l3-3m0 6v-6h-6\"/>","Download":"<path d=\"M12 2v14m-5-5 5 5 5-5M3 16v5h18v-5\"/>","Upload":"<path d=\"M12 16V2m-5 5 5-5 5 5M3 16v5h18v-5\"/>","Lock":"<rect x=\"5\" y=\"10\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"M8 10V6a4 4 0 0 1 8 0v4M12 14v4\"/>","Heart":"<path d=\"M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z\"/>"}; var __drawIcon=function Ak(t,e,n){const r=Object.keys(n).find(s=>s.toLowerCase()===String(t).toLowerCase())||"Info",o=Math.max(8,Math.min(512,Number(e)||32));return'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="'+o+'" height="'+o+'" style="max-width:100%;max-height:100%;pointer-events:none;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+n[r]+"</svg>"}; function __iconSvg(name,size){return __drawIcon(name,size,ICON_LIBRARY);}
+function __$(id){return document.getElementById(id);}
+// VB / RealBasic string built-ins used in user code.
+function Chr(n){ return String.fromCharCode(n|0); }
+function Asc(s){ return (s && s.length) ? s.charCodeAt(0) : 0; }
+function Len(s){ return (s == null) ? 0 : String(s).length; }
+function UCase(s){ return String(s == null ? "" : s).toUpperCase(); }
+function LCase(s){ return String(s == null ? "" : s).toLowerCase(); }
+function Trim(s){ return String(s == null ? "" : s).trim(); }
+function Str(n){ return String(n); }
+function Val(s){ var n = parseFloat(s); return isNaN(n) ? 0 : n; }
+function Left(s, n){ return String(s == null ? "" : s).substring(0, n|0); }
+function Right(s, n){ var t = String(s == null ? "" : s); n = n|0; return t.substring(Math.max(0, t.length - n)); }
+function Mid(s, start, len){ var t = String(s == null ? "" : s); var i = Math.max(0, (start|0) - 1); return (len === undefined) ? t.substring(i) : t.substr(i, len|0); }
+// Aliases so lower/mixed-case source ("chr(13)") also works.
+var chr=Chr, asc=Asc, len=Len, ucase=UCase, lcase=LCase, trim=Trim, str=Str, val=Val, left=Left, right=Right, mid=Mid;
+// Saved settings: App.SaveSetting "volume", 7 / v = App.GetSetting("volume", 5).
+// One small JSON record per app, kept by the browser, the desktop app or the
+// Android app between runs. Names are not case-sensitive. Where storage is
+// blocked, settings still work until the app closes.
+var __settingsId = "bbvds.settings." + ((typeof document !== "undefined" && document.title) || "app");
+var __settingsData = null;
+function __settingsLoad(){
+  if(__settingsData) return __settingsData;
+  var data = {};
+  try {
+    var raw = window.localStorage.getItem(__settingsId);
+    if(raw){ var parsed = JSON.parse(raw); if(parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed; }
+  } catch(_e){}
+  __settingsData = data;
+  return data;
+}
+function __settingsStore(){
+  try { window.localStorage.setItem(__settingsId, JSON.stringify(__settingsData)); } catch(_e){}
+}
+function __settingKey(key){ return String(key == null ? "" : key).trim().toLowerCase(); }
+function __saveSetting(key, value){
+  var data = __settingsLoad();
+  data[__settingKey(key)] = (value === undefined || value === null) ? "" : value;
+  __settingsStore();
+}
+function __getSetting(key, fallback){
+  var data = __settingsLoad(), k = __settingKey(key);
+  if(Object.prototype.hasOwnProperty.call(data, k)) return data[k];
+  return fallback === undefined ? "" : fallback;
+}
+function __deleteSetting(key){
+  var data = __settingsLoad();
+  delete data[__settingKey(key)];
+  __settingsStore();
+}
+function __clearSettings(){
+  __settingsData = {};
+  __settingsStore();
+}
+// Restart the generated app. A page reload works in a browser, an Electron
+// window and an Android WebView, and also inside the Android Test overlay.
+function __restart(){ window.location.reload(); }
+// Debug.Print and Stop. The Debug Console exists only in a Test run
+// (window.__vbDebug); in an exported app Debug.Print goes to the developer
+// console and Stop does nothing, so debugging lines can stay in the code.
+function __debugText(v){
+  if(v === true) return "True";
+  if(v === false) return "False";
+  if(v == null) return "";
+  if(typeof v === "object"){ try { return JSON.stringify(v); } catch(_e){} }
+  return String(v);
+}
+function __debugPrint(){
+  var a = [];
+  for(var i = 0; i < arguments.length; i++) a.push(__debugText(arguments[i]));
+  var s = a.join(" ");
+  try { console.log(s); } catch(_e){}
+  if(window.__vbDebug) window.__vbDebug.print(s);
+}
+// ---- Web requests: Http.Get / Http.Post ----
+// A request never throws into BASIC code: on failure the result is "" and
+// Http.Error says why, so one If after the call covers every case.
+var __httpState = { status: 0, error: "", timeout: 15, headers: {} };
+function __httpStatus(){ return __httpState.status; }
+function __httpError(){ return __httpState.error; }
+function __httpTimeout(n){ if(arguments.length){ var v = Number(n); __httpState.timeout = v > 0 ? v : 15; } return __httpState.timeout; }
+function __httpSetHeader(name, value){ __httpState.headers[String(name)] = String(value == null ? "" : value); }
+function __httpClearHeaders(){ __httpState.headers = {}; }
+function __httpEncode(s){ return encodeURIComponent(String(s == null ? "" : s)); }
+async function __httpSend(method, url, body, type){
+  var st = __httpState; st.status = 0; st.error = "";
+  var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, st.timeout * 1000) : null;
+  try {
+    var headers = {}, hasType = false, k;
+    for(k in st.headers){ headers[k] = st.headers[k]; if(k.toLowerCase() === "content-type") hasType = true; }
+    var init = { method: method, headers: headers };
+    if(ctl) init.signal = ctl.signal;
+    if(method === "POST"){
+      init.body = String(body == null ? "" : body);
+      // JSON text is sent as JSON, anything else as form fields (name=value&...).
+      if(type) { for(k in headers){ if(k.toLowerCase() === "content-type") delete headers[k]; } headers["Content-Type"] = String(type); }
+      else if(!hasType) headers["Content-Type"] = /^\s*[\[{]/.test(init.body) && __jsonIsValid(init.body) ? "application/json" : "application/x-www-form-urlencoded";
+    }
+    var res = await fetch(String(url), init);
+    st.status = res.status;
+    var text = await res.text();
+    if(!res.ok) st.error = "The server answered " + res.status + (res.statusText ? " " + res.statusText : "");
+    return text;
+  } catch(e){
+    st.error = (e && e.name === "AbortError")
+      ? "No answer after " + st.timeout + " seconds"
+      : "Could not reach the server. Check the address and the connection, and that the server allows requests from other sites (CORS).";
+    return "";
+  } finally {
+    if(timer) clearTimeout(timer);
+  }
+}
+function __httpGet(url){ return __httpSend("GET", url); }
+function __httpPost(url, body, type){ return __httpSend("POST", url, body, type); }
+// ---- JSON text: Json.Get / Json.Set / Json.Count / Json.IsValid ----
+// Paths look like "record.points" or "top[0].name". Nothing here throws:
+// bad JSON or a missing field gives "" (or 0 for Count).
+function __jsonParse(s){
+  if(s != null && typeof s === "object") return { ok: true, value: s };
+  try { return { ok: true, value: JSON.parse(String(s)) }; } catch(_e){ return { ok: false, value: undefined }; }
+}
+function __jsonPath(path){
+  var out = [], re = /\[\s*(\d+)\s*\]|[^.\[\]]+/g, m, p = String(path == null ? "" : path);
+  while((m = re.exec(p))) out.push(m[1] !== undefined ? Number(m[1]) : m[0].trim());
+  return out;
+}
+function __jsonWalk(s, path){
+  var r = __jsonParse(s); if(!r.ok) return undefined;
+  var v = r.value, keys = __jsonPath(path);
+  for(var i = 0; i < keys.length; i++){
+    if(v == null || typeof v !== "object") return undefined;
+    if(Array.isArray(v) ? typeof keys[i] !== "number" : !Object.prototype.hasOwnProperty.call(v, keys[i])) return undefined;
+    v = v[keys[i]];
+  }
+  return v;
+}
+function __jsonGet(s, path){
+  var v = __jsonWalk(s, path);
+  if(v == null) return "";
+  return typeof v === "object" ? JSON.stringify(v) : v;
+}
+function __jsonCount(s, path){
+  var v = __jsonWalk(s, path);
+  if(Array.isArray(v)) return v.length;
+  return (v && typeof v === "object") ? Object.keys(v).length : 0;
+}
+function __jsonIsValid(s){ return typeof s === "string" && s.trim() !== "" && __jsonParse(s).ok; }
+function __jsonSet(s, path, value){
+  var keys = __jsonPath(path), r = __jsonParse(s);
+  var root = (r.ok && r.value && typeof r.value === "object") ? r.value : (typeof keys[0] === "number" ? [] : {});
+  if(value === undefined) value = "";
+  if(!keys.length) return JSON.stringify(root);
+  var v = root;
+  for(var i = 0; i < keys.length - 1; i++){
+    var next = v[keys[i]];
+    if(next == null || typeof next !== "object") next = v[keys[i]] = (typeof keys[i + 1] === "number" ? [] : {});
+    v = next;
+  }
+  v[keys[keys.length - 1]] = value;
+  return JSON.stringify(root);
+}
+function __debugStop(line, where){
+  return window.__vbDebug ? window.__vbDebug.stop(where || "", line || 0) : Promise.resolve();
+}
+// Close the app: in Electron this just closes the BrowserWindow; in a
+// browser tab Chrome may refuse window.close() (the tab wasn't opened by
+// a same-origin script with an opener) - in that case show an overlay
+// so the user knows the app exited and can close the tab manually.
+function __close(){
+  try { if(window.electronAPI && window.electronAPI.win && window.electronAPI.win.quit){ window.electronAPI.win.quit(); return; } } catch(_e){}
+  try { if(window.electronAPI && window.electronAPI.win && window.electronAPI.win.close){ window.electronAPI.win.close(); return; } } catch(_e){}
+  try { window.close(); } catch(_e){}
+  setTimeout(function(){
+    if(window.closed) return;
+    if(document.getElementById("__vb_closed_overlay")) return;
+    var bar = document.querySelector(".vb-titlebar");
+    var bg = (bar && getComputedStyle(bar).backgroundColor) || "#1d4ed8";
+    var ov = document.createElement("div");
+    ov.id = "__vb_closed_overlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-family:'Segoe UI',Tahoma,sans-serif";
+    var box = document.createElement("div");
+    box.style.cssText = "min-width:280px;max-width:80vw;padding:20px 28px;border-radius:8px;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.4);text-align:center;color:#222";
+    var title = document.createElement("div");
+    title.textContent = "App closed";
+    title.style.cssText = "background:" + bg + ";color:#fff;margin:-20px -28px 14px;padding:8px 14px;border-radius:8px 8px 0 0;font-weight:600;font-size:14px";
+    var msg = document.createElement("div");
+    msg.textContent = "You can close this tab.";
+    msg.style.cssText = "font-size:13px;color:#333";
+    box.appendChild(title); box.appendChild(msg); ov.appendChild(box);
+    document.body.appendChild(ov);
+    // Block further input by stopping events on the underlying form.
+    ov.addEventListener("click", function(e){ e.stopPropagation(); });
+  }, 80);
+}
+function __setCaption(el, value){
+  var s = value == null ? "" : String(value);
+  if(el.tagName === "BUTTON"){
+    var sp = el.querySelector("span");
+    if(sp) sp.textContent = s; else el.appendChild(document.createElement("span")).textContent = s;
+  } else if(el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio")){
+    var lb = el.parentNode, n = el.nextSibling;
+    if(n && n.nodeType === 3) n.nodeValue = " " + s; else if(lb) lb.insertBefore(document.createTextNode(" " + s), n);
+  } else if(el.tagName === "INPUT" || el.tagName === "TEXTAREA"){ el.value = s; }
+  else el.textContent = s;
+}
+function __getCaption(el){
+  if(el.tagName === "BUTTON"){ var sp = el.querySelector("span"); return sp ? sp.textContent : (el.textContent || ""); }
+  if(el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio")){
+    var n = el.nextSibling; return n && n.nodeType === 3 ? n.nodeValue.replace(/^\s+/, "") : "";
+  }
+  if(el.tagName === "INPUT" || el.tagName === "TEXTAREA") return el.value;
+  return el.textContent || "";
+}
+// Check/radio controls put their caption and visual bounds on a label.
+function __appearanceEl(el){
+  return el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("vb-check") ? el.parentNode : el;
+}
+// Position and size in form pixels: Label1.Left = 120, x = Button1.Width.
+// Every control carries left/top/width/height in its own style, so those are
+// read first; they stay correct while the control is hidden.
+function __getGeometry(el, prop){
+  var box = __appearanceEl(el), v = parseFloat(box.style[prop.toLowerCase()]);
+  if(!isNaN(v)) return v;
+  return prop === "Left" ? box.offsetLeft : prop === "Top" ? box.offsetTop : prop === "Width" ? box.offsetWidth : box.offsetHeight;
+}
+function __setGeometry(el, prop, value){
+  var box = __appearanceEl(el), px = Number(value);
+  if(!isFinite(px)) return;
+  var size = prop === "Width" || prop === "Height";
+  if(size) px = Math.max(0, px);
+  box.style[prop.toLowerCase()] = px + "px";
+  if(!size || el.tagName !== "CANVAS") return;
+  // A Canvas or Gauge also has a drawing surface that must follow its size.
+  var css = getComputedStyle(el);
+  var w = Math.max(1, Math.round((parseFloat(el.style.width) || el.width) - (parseFloat(css.borderLeftWidth) || 0) - (parseFloat(css.borderRightWidth) || 0)));
+  var h = Math.max(1, Math.round((parseFloat(el.style.height) || el.height) - (parseFloat(css.borderTopWidth) || 0) - (parseFloat(css.borderBottomWidth) || 0)));
+  if(w === el.width && h === el.height) return;
+  if(el.classList.contains("vb-gauge")){
+    el.width = w; el.height = h;
+    if(typeof __gaugeInit === "function"){ var g = __gaugeInit(el); g.set("Min", g.get("Min")); }
+    return;
+  }
+  // Keep what is already drawn, then let the Paint event redraw at the new size.
+  var keep = null;
+  try { keep = document.createElement("canvas"); keep.width = el.width; keep.height = el.height; keep.getContext("2d").drawImage(el, 0, 0); } catch(_e){ keep = null; }
+  el.width = w; el.height = h;
+  try { if(keep) el.getContext("2d").drawImage(keep, 0, 0); } catch(_e){}
+  el.dispatchEvent(new CustomEvent("vbpaint"));
+}
+function __get(id, prop){
+  var el = __$(id); if(!el) return "";
+  if(prop === "Left" || prop === "Top" || prop === "Width" || prop === "Height") return __getGeometry(el, prop);
+  if(el.classList && el.classList.contains("vb-gauge") && prop !== "BorderColor" && typeof __gaugeInit === "function") return __gaugeInit(el).get(prop);
+  if(prop === "Caption") return __getCaption(el);
+  if(prop === "Text" && (el.tagName === "BUTTON" || (el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio")))) return __getCaption(el);
+  if(prop === "Text"){
+    if(el.classList && el.classList.contains("vb-tree")){
+      var sel = el.querySelector(".vb-tv-sel");
+      return sel ? (sel.getAttribute("data-path") || "") : "";
+    }
+    if(el.classList && el.classList.contains("vb-listview")){
+      var row = el.querySelector("tr.vb-lv-sel");
+      return row ? (row.getAttribute("data-values") || "") : "";
+    }
+    if(el.classList && el.classList.contains("vb-menubar")){
+      return el.__lastItem || "";
+    }
+    if(el.classList && el.classList.contains("vb-serial")){
+      return el.__lastData == null ? "" : String(el.__lastData);
+    }
+    if(el.classList && el.classList.contains("vb-keyboard")){
+      return el.__lastKey == null ? "" : String(el.__lastKey);
+    }
+    if(el.classList && el.classList.contains("vb-tabs")){
+      var i = parseInt(el.getAttribute("data-selected"), 10) || 0;
+      var h = el.querySelectorAll(".vb-tab-head")[i];
+      return h ? (h.textContent || "") : "";
+    }
+    if(el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") return el.value;
+    return el.textContent;
+  }
+  if(prop === "Value"){
+    if(el.classList && el.classList.contains("vb-progress")){
+      var inner = el.firstElementChild;
+      return inner ? parseFloat(inner.style.width) || 0 : 0;
+    }
+    if(el.classList && el.classList.contains("vb-tabs")){
+      return parseInt(el.getAttribute("data-selected"), 10) || 0;
+    }
+    if(el.tagName === "INPUT" && (el.type === "radio" || el.type === "checkbox")) return !!el.checked;
+    if(el.type === "range" || el.type === "number") return parseFloat(el.value) || 0;
+    if(el.tagName === "INPUT") return el.value;
+    return parseFloat(el.textContent) || 0;
+  }
+  if(prop === "Icon"){ return el.getAttribute("data-icon") || "Info"; }
+  if(prop === "IconSize"){ return Number(el.getAttribute("data-icon-size")) || 32; }
+  if(prop === "ToolTip"){ return el.title || ""; }
+  if(prop === "Checked"){ return !!el.checked; }
+  if(prop === "Default"){ return el.getAttribute("data-default") === "1"; }
+  if(prop === "Enabled"){
+    if(el.classList && el.classList.contains("vb-timer")) return el.getAttribute("data-enabled") === "1";
+    if(el.hasAttribute("data-disabled")) return false;
+    return el.disabled !== true && el.style.pointerEvents !== "none";
+  }
+  if(prop === "Visible"){ return el.style.display !== "none"; }
+  if(prop === "BackColor" || prop === "BorderColor" || prop === "ForeColor" || prop === "TextColor"){
+    var visual = __appearanceEl(el), css = getComputedStyle(visual);
+    if(prop === "BackColor") return visual.style.backgroundColor || css.backgroundColor;
+    if(prop === "BorderColor") return visual.style.borderColor || css.borderColor;
+    return visual.style.color || css.color;
+  }
+  if(prop === "Color"){ return el.style.color || el.style.background || ""; }
+  if(prop === "IsOpen"){ return !!(el.__serialPort && el.__serialPort.readable); }
+  if(prop === "PortCount"){ return (el.__grantedPorts || []).length; }
+  if(prop === "BaudRate"){ return parseInt(el.getAttribute("data-baud"), 10) || 9600; }
+  if(el.classList && el.classList.contains("vb-terminal")){
+    if(prop === "SerialPort") return el.getAttribute("data-serial") || "";
+    if(prop === "LocalEcho") return el.getAttribute("data-local-echo") === "1";
+    if(prop === "Emulation") return el.getAttribute("data-emu") || "VT100";
+  }
+  // XModem progress/state readouts
+  if(el.classList && el.classList.contains("vb-xmodem") && el.__xmodem){
+    var xm = el.__xmodem;
+    if(prop === "Sent") return xm.sent | 0;
+    if(prop === "Total") return xm.total | 0;
+    if(prop === "Percent") return xm.percent | 0;
+    if(prop === "Block") return xm.block | 0;
+    if(prop === "Active") return !!xm.active;
+    if(prop === "LastError") return xm.lastError || "";
+    if(prop === "Terminal") return el.getAttribute("data-terminal") || "";
+    if(prop === "Variant") return el.getAttribute("data-variant") || "CRC";
+    if(prop === "Timeout") return parseInt(el.getAttribute("data-timeout"),10) || 10000;
+  }
+  return "";
+}
+document.addEventListener("DOMContentLoaded", function(){
+  document.querySelectorAll(".vb-tree").forEach(function(tree){
+    tree.addEventListener("click", function(e){
+      var li = e.target.closest("li[data-path]");
+      if(!li || !tree.contains(li)) return;
+      tree.querySelectorAll(".vb-tv-sel").forEach(function(n){ n.classList.remove("vb-tv-sel"); });
+      li.classList.add("vb-tv-sel");
+      tree.dispatchEvent(new Event("input", { bubbles: false }));
+    });
+  });
+  document.querySelectorAll(".vb-listview").forEach(function(lv){
+    lv.addEventListener("click", function(e){
+      var tr = e.target.closest("tr[data-row]");
+      if(!tr || !lv.contains(tr)) return;
+      lv.querySelectorAll("tr.vb-lv-sel").forEach(function(n){ n.classList.remove("vb-lv-sel"); });
+      tr.classList.add("vb-lv-sel");
+      lv.dispatchEvent(new Event("input", { bubbles: false }));
+    });
+  });
+  document.querySelectorAll(".vb-timer").forEach(function(t){ __startTimer(t); });
+  document.querySelectorAll(".vb-menubar").forEach(function(mb){ __initMenuBar(mb); });
+  document.querySelectorAll(".vb-serial").forEach(function(s){ __initSerial(s); });
+  document.querySelectorAll(".vb-keyboard").forEach(function(k){ __initKeyboard(k); });
+  document.querySelectorAll(".vb-tabs").forEach(function(tc){ __initTabs(tc); });
+  // Prevent buttons from being re-triggered by Enter/Space after a click,
+  // and stop the browser's default "activate focused button" on those keys
+  // (which was causing Connect to re-fire and Keyboard1 to capture "Enter").
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(t && t.closest){
+      var btn = t.closest(".vb-btn");
+      if(btn){ try { btn.blur(); } catch(_e){} }
+    }
+  }, true);
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+    var ae = document.activeElement;
+    if(ae && ae.classList && ae.classList.contains("vb-btn")){
+      e.preventDefault();
+      try { ae.blur(); } catch(_e){}
+    }
+  }, true);
+});
+function __initMenuBar(mb){
+  function closeAll(){
+    mb.querySelectorAll(".vb-menu-open").forEach(function(m){ m.classList.remove("vb-menu-open"); });
+    mb.querySelectorAll(".vb-mi-open").forEach(function(m){ m.classList.remove("vb-mi-open"); });
+  }
+  function closeSiblings(li){
+    var ul = li.parentNode;
+    if(!ul) return;
+    Array.prototype.forEach.call(ul.children, function(sib){
+      if(sib !== li && sib.classList && sib.classList.contains("vb-mi-open")){
+        sib.classList.remove("vb-mi-open");
+        sib.querySelectorAll(".vb-mi-open").forEach(function(n){ n.classList.remove("vb-mi-open"); });
+      }
+    });
+  }
+  mb.addEventListener("click", function(e){
+    var item = e.target.closest(".vb-mi");
+    if(item && mb.contains(item)){
+      if(item.classList.contains("vb-mi-disabled") || item.classList.contains("vb-mi-sep")) return;
+      if(item.classList.contains("vb-mi-parent")){
+        // Toggle this submenu, close its siblings, do NOT fire ItemClick.
+        closeSiblings(item);
+        item.classList.toggle("vb-mi-open");
+        return;
+      }
+      var path = item.getAttribute("data-path") || "";
+      mb.__lastItem = path;
+      closeAll();
+      __runMenuItemCode(mb.id, path, e);
+      mb.dispatchEvent(new CustomEvent("menuitemclick", { detail: { path: path, label: item.getAttribute("data-label") || "" } }));
+      return;
+    }
+    var menu = e.target.closest(".vb-menu");
+    if(menu && mb.contains(menu)){
+      if(menu.classList.contains("vb-menu-disabled")) return;
+      var wasOpen = menu.classList.contains("vb-menu-open");
+      closeAll();
+      if(!wasOpen) menu.classList.add("vb-menu-open");
+    }
+  });
+  // Hover behavior INSIDE an open menu: opening a submenu by hovering its
+  // parent, while closing any sibling submenus. Only active once a top-level
+  // menu is already open (matches standard OS menu UX).
+  mb.addEventListener("mouseover", function(e){
+    var anyOpen = mb.querySelector(".vb-menu-open");
+    if(!anyOpen) return;
+    var item = e.target.closest(".vb-mi");
+    if(!item || !mb.contains(item)) return;
+    closeSiblings(item);
+    if(item.classList.contains("vb-mi-parent") && !item.classList.contains("vb-mi-disabled")){
+      item.classList.add("vb-mi-open");
+    }
+  });
+  document.addEventListener("click", function(e){ if(!mb.contains(e.target)) closeAll(); });
+}
+// Run any per-item VB code attached to a leaf menu item, keyed by "MenuBarId|Path".
+function __runMenuItemCode(id, path, ev){
+  var tbl = window.__menuItemCode; if(!tbl) return;
+  var fn = tbl[id + "|" + path]; if(typeof fn !== "function") return;
+  try { fn(ev); } catch(e){ console.error("menu item code", id, path, e); }
+}
+// Accelerator (keyboard shortcut) matcher: "Ctrl+Shift+S", "F5", "Alt+F4", etc.
+function __matchShortcut(e, str){
+  if(!str) return false;
+  var parts = String(str).split("+").map(function(s){ return s.trim().toLowerCase(); });
+  var need = { ctrl:false, shift:false, alt:false, meta:false, key:"" };
+  parts.forEach(function(p){
+    if(p === "ctrl" || p === "control") need.ctrl = true;
+    else if(p === "shift") need.shift = true;
+    else if(p === "alt" || p === "option") need.alt = true;
+    else if(p === "meta" || p === "cmd" || p === "command" || p === "win") need.meta = true;
+    else need.key = p;
+  });
+  if(!!e.ctrlKey !== need.ctrl) return false;
+  if(!!e.shiftKey !== need.shift) return false;
+  if(!!e.altKey !== need.alt) return false;
+  if(!!e.metaKey !== need.meta) return false;
+  var k = (e.key || "").toLowerCase();
+  // Normalize a few aliases
+  var aliases = { esc:"escape", del:"delete", ins:"insert", pgup:"pageup", pgdn:"pagedown", spc:"space", space:" " };
+  var want = aliases[need.key] || need.key;
+  if(want === " " && k === " ") return true;
+  return k === want;
+}
+function __menuShortcutHandler(e){
+  // Don't steal accelerators while user is typing in a form field.
+  var t = e.target;
+  if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  var bars = document.querySelectorAll(".vb-menubar");
+  for(var b = 0; b < bars.length; b++){
+    var mb = bars[b];
+    var items = mb.querySelectorAll(".vb-mi[data-shortcut]");
+    for(var i = 0; i < items.length; i++){
+      var it = items[i];
+      if(it.getAttribute("data-disabled") === "1") continue;
+      if(it.getAttribute("data-hidden") === "1") continue;
+      if(__matchShortcut(e, it.getAttribute("data-shortcut"))){
+        e.preventDefault();
+        var path = it.getAttribute("data-path") || "";
+        mb.__lastItem = path;
+        __runMenuItemCode(mb.id, path, e);
+        mb.dispatchEvent(new CustomEvent("menuitemclick", { detail: { path: path, label: it.getAttribute("data-label") || "" } }));
+        return;
+      }
+    }
+  }
+}
+if(!window.__vbMenuShortcutsInstalled){
+  window.__vbMenuShortcutsInstalled = true;
+  document.addEventListener("keydown", __menuShortcutHandler);
+}
+function __menuCmd(id, method /*, ...args */){
+  var mb = __$(id); if(!mb) return;
+  var args = Array.prototype.slice.call(arguments, 2);
+  var path = String(args[0] == null ? "" : args[0]);
+  if(!path) return;
+  var parts = path.split("/").filter(function(p){ return p.length > 0; });
+  if(parts.length === 0) return;
+  // Locate the top-level menu div first.
+  var topMenu = null;
+  mb.querySelectorAll(".vb-menu").forEach(function(m){
+    if(m.getAttribute("data-menu") === parts[0]) topMenu = m;
+  });
+  // Add can create a brand-new top-level menu if the parent path doesn't exist.
+  if(!topMenu && method === "Add"){
+    topMenu = document.createElement("div");
+    topMenu.className = "vb-menu";
+    topMenu.setAttribute("data-menu", parts[0]);
+    topMenu.innerHTML = '<span class="vb-menu-label"></span><ul class="vb-menu-pop"></ul>';
+    topMenu.querySelector(".vb-menu-label").textContent = parts[0];
+    mb.appendChild(topMenu);
+  }
+  if(!topMenu) return;
+  var target = topMenu;
+  // Walk remaining path segments through nested <ul class="vb-menu-pop"> -> <li class="vb-mi">.
+  for(var i = 1; i < parts.length; i++){
+    var ul = target.querySelector(":scope > .vb-menu-pop");
+    if(!ul) return;
+    var next = null;
+    Array.prototype.forEach.call(ul.children, function(li){
+      if(li.getAttribute && li.getAttribute("data-label") === parts[i]) next = li;
+    });
+    if(!next) return;
+    target = next;
+  }
+  if(method === "Enable"){ target.classList.remove("vb-menu-disabled","vb-mi-disabled"); target.removeAttribute("data-disabled"); }
+  else if(method === "Disable"){ target.classList.add(target.classList.contains("vb-menu") ? "vb-menu-disabled" : "vb-mi-disabled"); target.setAttribute("data-disabled","1"); }
+  else if(method === "Hide"){ target.style.display = "none"; target.setAttribute("data-hidden","1"); }
+  else if(method === "Show"){ target.style.display = ""; target.removeAttribute("data-hidden"); }
+  else if(method === "Remove"){ target.parentNode && target.parentNode.removeChild(target); }
+  else if(method === "SetLabel"){
+    var newLabel = String(args[1] == null ? "" : args[1]);
+    var lab = target.querySelector(":scope > .vb-menu-label, :scope > .vb-mi-label");
+    if(lab) lab.textContent = newLabel;
+    target.setAttribute("data-label", newLabel);
+    // Recompute data-path on target and all descendants.
+    var parentPath = parts.slice(0, -1).join("/");
+    var newPath = parentPath ? parentPath + "/" + newLabel : newLabel;
+    if(target.classList.contains("vb-menu")) target.setAttribute("data-menu", newLabel);
+    else target.setAttribute("data-path", newPath);
+    target.querySelectorAll(".vb-mi[data-path]").forEach(function(li){
+      var op = li.getAttribute("data-path") || "";
+      if(op === path || op.indexOf(path + "/") === 0){
+        li.setAttribute("data-path", newPath + op.substring(path.length));
+      }
+    });
+  }
+  else if(method === "SetShortcut"){
+    var sc = String(args[1] == null ? "" : args[1]);
+    if(sc){ target.setAttribute("data-shortcut", sc); }
+    else { target.removeAttribute("data-shortcut"); }
+    var scSpan = target.querySelector(":scope > .vb-mi-shortcut");
+    if(sc){
+      if(!scSpan){ scSpan = document.createElement("span"); scSpan.className = "vb-mi-shortcut"; target.appendChild(scSpan); }
+      scSpan.textContent = sc;
+    } else if(scSpan){ scSpan.parentNode.removeChild(scSpan); }
+  }
+  else if(method === "Add"){
+    // Append a new leaf item (or separator) under target.
+    //   MenuBar1.Add "File", "New"                 -> leaf
+    //   MenuBar1.Add "File", "New", "Ctrl+N"       -> leaf with shortcut
+    //   MenuBar1.Add "File", "-"                   -> separator
+    var label = String(args[1] == null ? "" : args[1]);
+    var shortcut = args[2] == null ? "" : String(args[2]);
+    // Ensure target has a popup ul. If target is a currently-leaf item, promote it.
+    var pop = target.querySelector(":scope > .vb-menu-pop");
+    if(!pop){
+      pop = document.createElement("ul");
+      pop.className = target.classList.contains("vb-menu") ? "vb-menu-pop" : "vb-menu-pop vb-menu-sub";
+      target.appendChild(pop);
+      if(!target.classList.contains("vb-menu")){
+        target.classList.add("vb-mi-parent");
+        target.setAttribute("data-parent", "1");
+      }
+    }
+    var li = document.createElement("li");
+    if(label === "-" || label === ""){
+      li.className = "vb-mi vb-mi-sep";
+      li.setAttribute("data-sep", "1");
+    } else {
+      li.className = "vb-mi";
+      var itemPath = path + "/" + label;
+      li.setAttribute("data-path", itemPath);
+      li.setAttribute("data-label", label);
+      if(shortcut) li.setAttribute("data-shortcut", shortcut);
+      li.innerHTML =
+        '<span class="vb-mi-icon"></span>' +
+        '<span class="vb-mi-label"></span>' +
+        (shortcut ? '<span class="vb-mi-shortcut"></span>' : "");
+      li.querySelector(".vb-mi-label").textContent = label;
+      if(shortcut) li.querySelector(".vb-mi-shortcut").textContent = shortcut;
+    }
+    pop.appendChild(li);
+  }
+}
+function __startTimer(t){
+  if(t.__intervalId){ clearInterval(t.__intervalId); t.__intervalId = null; }
+  var ms = parseInt(t.getAttribute("data-interval"), 10) || 1000;
+  t.__intervalId = setInterval(function(){
+    if(t.getAttribute("data-enabled") === "1"){
+      t.dispatchEvent(new Event("tick", { bubbles: false }));
+    }
+  }, ms);
+}
+function __set(id, prop, value){
+  var el = (typeof id === "string") ? __$(id) : id;
+  if(!el) return;
+  if(prop === "Left" || prop === "Top" || prop === "Width" || prop === "Height"){ __setGeometry(el, prop, value); return; }
+  if(el.classList && el.classList.contains("vb-gauge") && prop !== "BorderColor" && typeof __gaugeInit === "function"){ __gaugeInit(el).set(prop, value); return; }
+  if((prop === "Icon" || prop === "IconSize") && el.classList.contains("vb-icon")){
+    if(prop === "Icon"){
+      var key=Object.keys(ICON_LIBRARY).find(function(k){return k.toLowerCase()===String(value).toLowerCase();}) || "Info";
+      el.setAttribute("data-icon", key);
+    } else el.setAttribute("data-icon-size", String(Math.max(8, Math.min(512, Number(value) || 32))));
+    el.innerHTML=__iconSvg(el.getAttribute("data-icon"), el.getAttribute("data-icon-size"));
+    return;
+  }
+  if(prop === "ToolTip"){ el.title=String(value == null ? "" : value); if(el.classList.contains("vb-icon")) el.setAttribute("aria-label", el.title || el.getAttribute("data-icon") || "Info"); return; }
+  if(prop === "Caption"){ __setCaption(el, value); return; }
+  if(prop === "Text"){
+    if(el.tagName === "BUTTON" || (el.tagName === "INPUT" && (el.type === "checkbox" || el.type === "radio"))){ __setCaption(el, value); return; }
+    if(el.classList && el.classList.contains("vb-serial")){
+      __serial(el.id || id, "Write", value);
+      return;
+    }
+    if(el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA") el.value = value;
+    else el.textContent = value;
+  } else if(prop === "Value"){
+    if(el.classList && el.classList.contains("vb-progress")){
+      var inner = el.firstElementChild;
+      var n = Math.max(0, Math.min(100, parseFloat(value) || 0));
+      if(inner) inner.style.width = n + "%";
+    } else if(el.classList && el.classList.contains("vb-tabs")){
+      __tabsSelect(el, parseInt(value, 10) || 0, false);
+    } else if(el.tagName === "INPUT" && (el.type === "radio" || el.type === "checkbox")){
+      el.checked = !!value;
+    } else if(el.tagName === "INPUT"){
+      el.value = value;
+    } else {
+      el.textContent = value;
+    }
+  } else if(prop === "Checked"){
+    el.checked = !!value;
+  } else if(prop === "Default"){
+    if(el.classList && el.classList.contains("vb-btn")) el.setAttribute("data-default", value ? "1" : "0");
+  } else if(prop === "Visible"){
+    el.style.display = value ? (el.classList.contains("vb-icon") ? "flex" : "") : "none";
+  } else if(prop === "Enabled"){
+    if(el.classList && el.classList.contains("vb-timer")){
+      el.setAttribute("data-enabled", value ? "1" : "0");
+    } else if(el.classList && (el.classList.contains("vb-tree") || el.classList.contains("vb-listview") || el.classList.contains("vb-tabs"))){
+      if(value){ el.removeAttribute("data-disabled"); }
+      else { el.setAttribute("data-disabled", "1"); }
+    } else {
+      el.disabled = !value;
+      // A control that starts disabled is drawn faded and click-proof; keep that in step.
+      var box = (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("vb-check")) ? el.parentNode : el;
+      box.style.opacity = value ? "" : ".5";
+      box.style.pointerEvents = value ? "" : "none";
+    }
+  } else if(prop === "Interval"){
+    if(el.classList && el.classList.contains("vb-timer")){
+      el.setAttribute("data-interval", String(parseInt(value, 10) || 1000));
+      __startTimer(el);
+    }
+  } else if(prop === "Max" || prop === "Min"){
+    el[prop.toLowerCase()] = value;
+  } else if(prop === "Color" || prop === "TextColor" || prop === "ForeColor"){
+    if(el.classList && el.classList.contains("vb-progress")){
+      var inner2 = el.firstElementChild;
+      if(inner2) inner2.style.background = value;
+    } else if(el.type === "range"){
+      el.style.accentColor = value;
+    } else {
+      __appearanceEl(el).style.color = value;
+    }
+  } else if(prop === "BackColor"){
+    __appearanceEl(el).style.background = value;
+  } else if(prop === "BorderColor"){
+    var visual = __appearanceEl(el), css = getComputedStyle(visual);
+    if(css.borderTopStyle === "none" || css.borderTopStyle === "hidden" || parseFloat(css.borderTopWidth) === 0){
+      visual.style.borderStyle = "solid";
+      visual.style.borderWidth = "1px";
+      visual.style.boxSizing = "border-box";
+    }
+    visual.style.borderColor = value;
+  } else if(prop === "BaudRate"){
+    if(el.classList && el.classList.contains("vb-serial")){
+      el.setAttribute("data-baud", String(parseInt(value, 10) || 9600));
+    }
+  } else if(prop === "SerialPort"){
+    if(el.classList && el.classList.contains("vb-terminal") && window[el.id] && "SerialPort" in window[el.id]){
+      window[el.id].SerialPort = String(value || "");
+    } else {
+      el.setAttribute("data-serial", String(value || ""));
+    }
+  } else if(prop === "LocalEcho"){
+    if(el.classList && el.classList.contains("vb-terminal") && window[el.id] && "LocalEcho" in window[el.id]){
+      window[el.id].LocalEcho = !!value;
+    } else {
+      el.setAttribute("data-local-echo", value ? "1" : "0");
+    }
+  } else if(prop === "Emulation"){
+    if(el.classList && el.classList.contains("vb-terminal") && window[el.id] && "Emulation" in window[el.id]){
+      window[el.id].Emulation = String(value || "VT100");
+    } else {
+      el.setAttribute("data-emu", String(value || "VT100"));
+    }
+  } else if(prop === "Terminal"){
+    el.setAttribute("data-terminal", String(value || ""));
+  } else if(prop === "Variant"){
+    el.setAttribute("data-variant", String(value || "CRC"));
+  } else if(prop === "Timeout"){
+    el.setAttribute("data-timeout", String(parseInt(value, 10) || 10000));
+  }
+}
+function __initTabs(tc){
+  tc.addEventListener("click", function(e){
+    var btn = e.target.closest(".vb-tab-head");
+    if(!btn || !tc.contains(btn)) return;
+    if(btn.disabled) return;
+    var idx = parseInt(btn.getAttribute("data-tab"), 10) || 0;
+    __tabsSelect(tc, idx, true);
+  });
+}
+function __tabsSelect(tc, idx, fire){
+  var heads = tc.querySelectorAll(".vb-tab-head");
+  var panes = tc.querySelectorAll(".vb-tab-pane");
+  if(idx < 0) idx = 0;
+  if(idx >= heads.length) idx = heads.length - 1;
+  heads.forEach(function(h, i){ h.classList.toggle("vb-tab-active", i === idx); });
+  panes.forEach(function(p, i){ p.classList.toggle("vb-tab-active", i === idx); });
+  tc.setAttribute("data-selected", String(idx));
+  // Show/hide form-level children that belong to this TabControl's pages.
+  var pid = tc.id;
+  if(pid){
+    var kids = document.querySelectorAll('[data-tab-parent="' + pid + '"]');
+    kids.forEach(function(el){
+      var ti = parseInt(el.getAttribute("data-tab-index") || "0", 10);
+      // Respect controls explicitly hidden via Visible=False: only toggle
+      // when the element itself isn't already hidden for other reasons.
+      if(ti === idx){
+        if(el.style.display === "none" && el.getAttribute("data-vb-hidden") !== "1") el.style.display = "";
+      } else {
+        if(el.style.display !== "none") el.style.display = "none";
+      }
+    });
+  }
+  if(fire) tc.dispatchEvent(new Event("input", { bubbles: false }));
+}
+// VB built-ins
+function __val(s){
+  if(s == null) return 0;
+  var m = String(s).trim().match(/^[+-]?(\d+\.?\d*|\.\d+)/);
+  return m ? parseFloat(m[0]) : 0;
+}
+function __str(n){
+  var v = Number(n);
+  if(isNaN(v)) return String(n);
+  return (v >= 0 ? " " : "") + v;
+}
+function __len(s){ return s == null ? 0 : String(s).length; }
+function __ucase(s){ return s == null ? "" : String(s).toUpperCase(); }
+function __lcase(s){ return s == null ? "" : String(s).toLowerCase(); }
+function __chr(n){ var i = parseInt(n, 10); return isNaN(i) ? "" : String.fromCharCode(i); }
+function __asc(s){ s = String(s == null ? "" : s); return s.length ? s.charCodeAt(0) : 0; }
+// String helpers (1-based to match RealBasic)
+function __left(s,n){ s=String(s==null?"":s); return s.substr(0, Math.max(0, n|0)); }
+function __right(s,n){ s=String(s==null?"":s); n=Math.max(0,n|0); return n>=s.length?s:s.substr(s.length-n); }
+function __mid(s,a,n){ s=String(s==null?"":s); var i=Math.max(0,(a|0)-1); return n==null?s.substr(i):s.substr(i,n|0); }
+function __instr(){
+  var a=arguments, start=1, s, find;
+  if(a.length>=3){ start=parseInt(a[0],10)||1; s=String(a[1]==null?"":a[1]); find=String(a[2]==null?"":a[2]); }
+  else { s=String(a[0]==null?"":a[0]); find=String(a[1]==null?"":a[1]); }
+  if(!find) return 0;
+  var i=s.indexOf(find, start-1); return i<0?0:i+1;
+}
+function __replace(s,a,b){ s=String(s==null?"":s); a=String(a); var i=s.indexOf(a); return i<0?s:s.substr(0,i)+String(b)+s.substr(i+a.length); }
+function __replaceAll(s,a,b){ return String(s==null?"":s).split(String(a)).join(String(b)); }
+function __trim(s){ return String(s==null?"":s).trim(); }
+function __nthField(s,sep,n){ var p=String(s==null?"":s).split(String(sep)); return p[(n|0)-1]||""; }
+function __countFields(s,sep){ return String(s==null?"":s).split(String(sep)).length; }
+function __ubound(a){ return (a && typeof a.length==="number") ? a.length-1 : -1; }
+function __bin(n){ return ((n|0)>>>0).toString(2); }
+function __hex(n){ return ((n|0)>>>0).toString(16).toUpperCase(); }
+function __oct(n){ return ((n|0)>>>0).toString(8); }
+// ListBox / ComboBox helpers (the controls render as <select>)
+function __listAdd(id, val){
+  var el = __$(id); if(!el || el.tagName !== "SELECT") return;
+  var o = document.createElement("option");
+  o.textContent = String(val == null ? "" : val);
+  el.appendChild(o);
+}
+function __listClear(id){
+  var el = __$(id); if(!el || el.tagName !== "SELECT") return;
+  while(el.firstChild) el.removeChild(el.firstChild);
+}
+function __listRemove(id, i){
+  var el = __$(id); if(!el || el.tagName !== "SELECT") return;
+  var idx = parseInt(i, 10) || 0;
+  if(idx >= 0 && idx < el.options.length) el.remove(idx);
+}
+function __listCount(id){
+  var el = __$(id); if(!el || el.tagName !== "SELECT") return 0;
+  return el.options.length;
+}
+function __listIndex(id){
+  var el = __$(id); if(!el || el.tagName !== "SELECT") return -1;
+  return el.selectedIndex;
+}
+function __listSetIndex(id, i){
+  var el = __$(id); if(!el || el.tagName !== "SELECT") return;
+  el.selectedIndex = parseInt(i, 10);
+}
+function __listAt(id, i){
+  var el = __$(id); if(!el || el.tagName !== "SELECT") return "";
+  var idx = parseInt(i, 10) || 0;
+  var o = el.options[idx];
+  return o ? o.textContent : "";
+}
+function __beep(){
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    var ctx = window.__beepCtx || (window.__beepCtx = new Ctx());
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; o.type = "sine";
+    g.gain.value = 0.1;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.12);
+  }catch(_e){}
+}
+function __now(){
+  var d = new Date();
+  var iso = d.toISOString();
+  return {
+    Year: d.getFullYear(), Month: d.getMonth()+1, Day: d.getDate(),
+    Hour: d.getHours(), Minute: d.getMinutes(), Second: d.getSeconds(),
+    TotalSeconds: Math.floor(d.getTime()/1000),
+    SQLDateTime: iso.replace("T"," ").slice(0,19),
+    toString: function(){ return d.toString(); }
+  };
+}
+var __target = (function(){
+  var ua = (navigator.userAgent || "").toLowerCase();
+  return {
+    win32: ua.indexOf("windows") >= 0,
+    macOS: ua.indexOf("mac") >= 0 && ua.indexOf("iphone") < 0,
+    linux: ua.indexOf("linux") >= 0 && ua.indexOf("android") < 0,
+    debug: false
+  };
+})();
+// File dialogs (browser subset). Open returns a Promise of a FolderItem-like
+// object - user code must be in an async handler (which it is by default).
+function __openFile(_prompt){
+  return new Promise(function(resolve){
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.style.display = "none";
+    inp.onchange = function(){
+      var f = inp.files && inp.files[0];
+      if(!f){ try{ document.body.removeChild(inp); }catch(_e){} resolve(null); return; }
+      var r = new FileReader();
+      r.onload = function(){
+        try{ document.body.removeChild(inp); }catch(_e){}
+        // The raw bytes are kept for BinaryStream.Open; Read still gives text.
+        var __u8 = new Uint8Array(r.result || new ArrayBuffer(0));
+        var __txt = __bytesToText(__u8);
+        var __fi = {
+          Name: f.name, AbsolutePath: f.name, Exists: true, Size: f.size, __bytes: __u8,
+          Child: function(n){ return { Name: n, AbsolutePath: f.name+"/"+n, Exists: false }; }
+        };
+        // RealBasic allows both f.Read (property-style) and f.Read() (call-style).
+        // Define Read as a getter returning the text, AND make it callable by
+        // returning a String object whose valueOf/toString yields the text.
+        Object.defineProperty(__fi, "Read", { get: function(){
+          var s = new String(__txt);
+          s.valueOf = function(){ return __txt; };
+          s.toString = function(){ return __txt; };
+          return s;
+        }});
+        resolve(__fi);
+      };
+      r.readAsArrayBuffer(f);
+    };
+    document.body.appendChild(inp); inp.click();
+  });
+}
+function __downloadBlob(fname, blob){
+  try{
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){
+      try{ URL.revokeObjectURL(a.href); document.body.removeChild(a); }catch(_e){}
+    }, 100);
+    return true;
+  }catch(_e){ return false; }
+}
+// UTF-8 text of a byte buffer (byte-per-character where no decoder exists).
+function __bytesToText(u8){
+  try{ if(typeof TextDecoder !== "undefined") return new TextDecoder("utf-8").decode(u8); }catch(_e){}
+  var s = "";
+  for(var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+  return s;
+}
+// ---- BinaryStream: byte-level reading and writing ----
+// A stream is { b: bytes, pos, le, w, file }. Nothing here throws into BASIC
+// code: a missing stream or a read past the end gives 0 / "" and EOF = True.
+var __BIN_T = { uint8:[1,"Uint8"], byte:[1,"Uint8"], int8:[1,"Int8"], uint16:[2,"Uint16"], int16:[2,"Int16"],
+  uint32:[4,"Uint32"], int32:[4,"Int32"], single:[4,"Float32"], double:[8,"Float64"] };
+function __binOpen(f){
+  if(!f || !f.__bytes) return null;
+  return { b: Array.prototype.slice.call(f.__bytes), pos: 0, le: true, w: false, file: f };
+}
+function __binCreate(f){
+  if(!f || typeof f.WriteBytes !== "function") return null;
+  return { b: [], pos: 0, le: true, w: true, file: f, closed: false };
+}
+function __binPut(s, bytes){
+  if(!s.w) return;
+  for(var i = 0; i < bytes.length; i++){
+    while(s.b.length < s.pos) s.b.push(0);
+    s.b[s.pos++] = bytes[i] & 255;
+  }
+}
+function __bin(s, m, a){
+  if(!s) return m === "eof" ? true : m === "read" ? "" : m === "readbytes" ? [] : 0;
+  var i, n, out, t;
+  switch(m){
+    case "eof": return s.pos >= s.b.length;
+    case "length": return s.b.length;
+    case "position": return s.pos;
+    case "setposition": s.pos = Math.max(0, Math.floor(Number(a) || 0)); return;
+    case "littleendian": return s.le;
+    case "setlittleendian": s.le = !!a; return;
+    case "close":
+      if(s.w && !s.closed){ s.closed = true; return s.file.WriteBytes(s.b); }
+      return true;
+    case "read": case "readbytes":
+      n = (a === undefined || a === null) ? s.b.length - s.pos : Math.floor(Number(a) || 0);
+      n = Math.max(0, Math.min(n, s.b.length - s.pos));
+      out = s.b.slice(s.pos, s.pos + n); s.pos += n;
+      if(m === "readbytes") return out;
+      for(t = "", i = 0; i < out.length; i++) t += String.fromCharCode(out[i]);
+      return t;
+    case "write":
+      t = String(a == null ? "" : a);
+      for(out = [], i = 0; i < t.length; i++) out.push(t.charCodeAt(i));
+      __binPut(s, out); return;
+    case "writebytes":
+      if(a != null && typeof a.length === "number") __binPut(s, Array.prototype.slice.call(a));
+      return;
+  }
+  var wr = m.indexOf("write") === 0;
+  t = __BIN_T[m.slice(wr ? 5 : 4)];
+  if(!t) return 0;
+  var dv = new DataView(new ArrayBuffer(8));
+  if(wr){
+    dv["set" + t[1]](0, Number(a) || 0, s.le);
+    for(out = [], i = 0; i < t[0]; i++) out.push(dv.getUint8(i));
+    __binPut(s, out); return;
+  }
+  if(s.pos + t[0] > s.b.length){ s.pos = s.b.length; return 0; }
+  for(i = 0; i < t[0]; i++) dv.setUint8(i, s.b[s.pos + i]);
+  s.pos += t[0];
+  return dv["get" + t[1]](0, s.le);
+}
+function __saveFile(name){
+  // Return a FolderItem-like object. The actual download is deferred
+  // until the user calls f.Write(text) - matching RealBasic semantics
+  // where GetSaveFolderItem just picks a destination and Write creates
+  // the file contents.
+  var fname = name || "file.txt";
+  return {
+    Name: fname,
+    AbsolutePath: fname,
+    Exists: true,
+    Write: function(text){
+      return __downloadBlob(fname, new Blob([String(text == null ? "" : text)], { type: "text/plain" }));
+    },
+    // Raw bytes (0-255), used by BinaryStream.Create ... Close.
+    WriteBytes: function(bytes){
+      return __downloadBlob(fname, new Blob([new Uint8Array(bytes || [])], { type: "application/octet-stream" }));
+    },
+    Child: function(n){ return { Name: n, AbsolutePath: fname+"/"+n, Exists: false }; }
+  };
+}
+
+// ============================================================
+//  Serial (Web Serial API) runtime
+// ============================================================
+// Each <div class="vb-serial"> element gets:
+//   __grantedPorts   array of SerialPort objects the user has approved
+//   __serialPort     the currently OPEN port (or null)
+//   __reader         active reader (so we can cancel on Close)
+//   __lastData       most recent text received (returned by .Text)
+// Events dispatched on the element:
+//   serialdata  -> DataReceived   (after every chunk; .Text holds it)
+//   serialopen  -> Open
+//   serialclose -> Close
+//   serialerror -> Error
+// User-facing VB methods (translated to __serial(id, method, ...args)):
+//   RequestPort           prompt the user to pick / authorise a port
+//   ListPorts             refresh the list of already-granted ports
+//                         (returns the count via a Promise -> .PortCount)
+//   SelectPort  index     choose which granted port subsequent Open uses
+//   Open       [index]    open the selected (or given) port
+//   Close                 close the open port
+//   Write "text"          write a string to the open port
+// User-facing property: Serial1.PortName(i) returns a friendly name.
+// "Port already in use by another app" surfaces as a serialerror event
+// because navigator.serial.open() throws DOMException 'Failed to open
+// serial port' / NetworkError - we catch it and dispatch Error.
+
+function __initSerial(el){
+  el.__grantedPorts = [];
+  el.__selectedPortIndex = 0;
+  el.__lastData = "";
+  el.__serialPort = null;
+  el.__reader = null;
+  var android = __getAndroidSerial();
+  if(android){
+    __wireAndroidSerial(android);
+    return;
+  }
+  if(!('serial' in navigator)){
+    // Web Serial unsupported (e.g. non-Chromium browser, insecure context).
+    // Defer the error so user code attached in Form Load still binds first.
+    setTimeout(function(){
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: "Web Serial API not available (use Chrome/Edge or the Electron build)" } }));
+    }, 0);
+    return;
+  }
+  // Wire up the Electron preload bridge if present: when the main process
+  // sends the OS-level port list, show a chooser dialog and post the pick
+  // back. (In plain Chrome/Edge the browser shows its own native chooser.)
+  if(window.electronSerial && !window.__serialBridgeWired){
+    window.__serialBridgeWired = true;
+    window.electronSerial.onPortList(function(list){
+      list = list || [];
+      var items = list.map(function(p, i){
+        var label = p.portName || p.displayName || ("Port " + (i+1));
+        var ids = (p.vendorId || p.productId)
+          ? "  [VID:" + (p.vendorId || "?") + " PID:" + (p.productId || "?") + "]" : "";
+        return { label: label + ids, value: p.portId };
+      });
+      __showSerialPortChooser(items, "No serial ports found. Plug in your device and try again.", function(portId){
+        window.electronSerial.choosePort(portId || "");
+      });
+    });
+  }
+  // Pre-populate any ports already granted in a previous session.
+  navigator.serial.getPorts().then(function(ports){
+    el.__grantedPorts = ports.slice();
+  }).catch(function(){});
+}
+
+function __getAndroidSerial(){
+  try {
+    var cap = window.Capacitor || (window.parent && window.parent !== window && window.parent.Capacitor);
+    if(cap && cap.Plugins && cap.Plugins.BBVDSSerial) return cap.Plugins.BBVDSSerial;
+  } catch(_e){}
+  return null;
+}
+
+function __wireAndroidSerial(plugin){
+  if(window.__androidSerialWired) return;
+  window.__androidSerialWired = true;
+  window.__androidSerialTargets = {};
+  var handles = [];
+  var add = function(ev, fn){
+    if(typeof plugin.addListener !== "function") return;
+    try {
+      var res = plugin.addListener(ev, fn);
+      if(res && typeof res.then === "function") res.then(function(h){ handles.push(h); }).catch(function(){});
+      else if(res) handles.push(res);
+    } catch(_e){}
+  };
+  add("serialData", function(ev){
+    var el = ev && window.__androidSerialTargets[ev.id];
+    if(!el) return;
+    try {
+      var chunk = atob(ev.dataBase64 || "");
+      el.__lastData = chunk;
+      el.dispatchEvent(new CustomEvent("serialdata", { detail: { data: chunk } }));
+    } catch(_e){}
+  });
+  add("serialError", function(ev){
+    var el = ev && window.__androidSerialTargets[ev.id];
+    if(!el) return;
+    el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(ev.message || "Serial error") } }));
+  });
+  add("serialClose", function(ev){
+    var el = ev && window.__androidSerialTargets[ev.id];
+    if(!el || !el.__serialPort) return;
+    delete window.__androidSerialTargets[ev.id];
+    el.__serialPort = null;
+    el.dispatchEvent(new CustomEvent("serialclose", { detail: {} }));
+  });
+  var cleanup = function(){
+    var ids = Object.keys(window.__androidSerialTargets || {});
+    ids.forEach(function(pid){ try { plugin.close({ id: pid }); } catch(_e){} });
+    window.__androidSerialTargets = {};
+    handles.forEach(function(h){ try { if(h && typeof h.remove === "function") h.remove(); } catch(_e){} });
+    handles = [];
+  };
+  window.addEventListener("pagehide", cleanup);
+  window.addEventListener("unload", cleanup);
+}
+
+function __showSerialPortChooser(items, emptyMsg, onPick){
+  var overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:2147483647;display:flex;align-items:center;justify-content:center;font:14px system-ui,sans-serif;";
+  var box = document.createElement("div");
+  box.style.cssText = "background:#fff;color:#000;min-width:300px;max-width:92vw;max-height:80vh;overflow:auto;border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,0.3);padding:16px;";
+  var title = document.createElement("div");
+  title.textContent = "Select a serial port";
+  title.style.cssText = "font-weight:600;margin-bottom:10px;font-size:15px;";
+  box.appendChild(title);
+  var listEl = document.createElement("div");
+  listEl.style.cssText = "display:flex;flex-direction:column;gap:6px;margin-bottom:12px;";
+  items.forEach(function(item){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = item.label;
+    btn.style.cssText = "text-align:left;min-height:40px;padding:8px 12px;border:1px solid #ccc;background:#f7f7f7;border-radius:6px;cursor:pointer;font:inherit;";
+    btn.onmouseenter = function(){ btn.style.background = "#e8f0fe"; };
+    btn.onmouseleave = function(){ btn.style.background = "#f7f7f7"; };
+    btn.onclick = function(){
+      if(overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      onPick(item.value);
+    };
+    listEl.appendChild(btn);
+  });
+  if(items.length === 0){
+    listEl.textContent = emptyMsg;
+  }
+  box.appendChild(listEl);
+  var cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.textContent = items.length === 0 ? "Close" : "Cancel";
+  cancel.style.cssText = "min-height:36px;padding:6px 14px;border:1px solid #ccc;background:#fff;border-radius:6px;cursor:pointer;font:inherit;float:right;";
+  cancel.onclick = function(){
+    if(overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    onPick("");
+  };
+  box.appendChild(cancel);
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+}
+
+function __serialPortName(id, index){
+  var el = __$(id); if(!el || !el.__grantedPorts) return "";
+  var p = el.__grantedPorts[index|0];
+  if(!p) return "";
+  if(p.__android) return p.name || p.id || ("Port " + (index+1));
+  try {
+    var info = p.getInfo();
+    var bits = [];
+    if(info.usbVendorId != null) bits.push("VID:" + info.usbVendorId.toString(16).toUpperCase());
+    if(info.usbProductId != null) bits.push("PID:" + info.usbProductId.toString(16).toUpperCase());
+    return "Port " + (index+1) + (bits.length ? " (" + bits.join(" ") + ")" : "");
+  } catch(_e){ return "Port " + (index+1); }
+}
+
+function __serialReadLoop(el){
+  (async function(){
+    // Do a true 1:1 byte->codepoint mapping. NOTE: TextDecoder("latin1")
+    // is an alias for windows-1252 per WHATWG, which remaps 0x80-0x9F
+    // (e.g. 0x80 -> U+20AC), corrupting binary protocols like XMODEM.
+    // Build the string manually so every byte survives as-is.
+    try {
+      while(el.__serialPort && el.__serialPort.readable){
+        el.__reader = el.__serialPort.readable.getReader();
+        try {
+          while(true){
+            var res = await el.__reader.read();
+            if(res.done) break;
+            var u = res.value, chunk = "";
+            for(var i=0;i<u.length;i++) chunk += String.fromCharCode(u[i]);
+            el.__lastData = chunk;
+            el.dispatchEvent(new CustomEvent("serialdata", { detail: { data: chunk } }));
+          }
+        } finally {
+          try { el.__reader.releaseLock(); } catch(_e){}
+          el.__reader = null;
+        }
+        break; // reader ended cleanly
+      }
+    } catch(err){
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(err && err.message || err) } }));
+    }
+  })();
+}
+
+function __serial(id, method, arg){
+  var el = __$(id); if(!el) return;
+  // Terminal + XModem controls share verbs like Send/Write/Cancel with Serial.
+  // Route those through their runtime API instead of Web Serial.
+  if(el.classList && (el.classList.contains("vb-terminal") || el.classList.contains("vb-xmodem"))){
+    var api = window[id];
+    if(api && typeof api[method] === "function"){
+      try { return api[method](arg); } catch(e){ console.error(id + "." + method, e); }
+    }
+    return;
+  }
+  // A Socket control can stand in for a Serial port (Terminal / XModem link).
+  if(el.classList && el.classList.contains("vb-socket")){
+    var so = (typeof __socket !== "undefined") ? __socket[el.id] : null;
+    if(!so) return;
+    var sm = method === "Open" ? "Connect" : method;
+    if(typeof so[sm] === "function") return so[sm].apply(so, Array.prototype.slice.call(arguments, 2));
+    return;
+  }
+  var android = __getAndroidSerial();
+  if(!android && !('serial' in navigator)){
+    el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: "Web Serial API not available" } }));
+    return;
+  }
+  if(method === "RequestPort"){
+    if(android){
+      __wireAndroidSerial(android);
+      return android.listPorts({}).then(function(res){
+        var ports = (res && res.ports) || [];
+        var items = ports.map(function(p){
+          var tag = p.kind === "bluetooth" ? "[Bluetooth] " : "[USB] ";
+          return { label: tag + (p.name || p.id) + (p.detail ? " — " + p.detail : ""), value: p.id };
+        });
+        var usbOther = (res && res.usbOther) || [];
+        var emptyMsg = usbOther.length
+          ? "A USB device is attached (" + usbOther.join(", ") + ") but it is not a recognised serial adapter. Supported: CP210x, CH340/CH341, FTDI, PL2303 and USB CDC devices such as a Pico."
+          : (res && res.usbHost === false)
+          ? "This tablet does not offer USB host (OTG) mode, so a wired serial adapter cannot be used. Pair a Bluetooth serial module (such as HC-05) in Android Settings instead."
+          : res && res.bluetoothPermission === "denied"
+          ? "No serial devices found. Allow Nearby Devices permission for Bluetooth, or plug in a USB-OTG cable."
+          : (res && res.bluetoothEnabled === false)
+            ? "No serial devices found. Turn on Bluetooth (and pair your device in Android Settings) or plug in a USB-OTG cable."
+            : "No paired Bluetooth or USB serial devices found. Pair your device (such as HC-05) in Android Settings or plug in a USB-OTG cable, then try again.";
+        return new Promise(function(resolve){
+          __showSerialPortChooser(items, emptyMsg, function(chosenId){
+            if(!chosenId){
+              el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: "No port selected." } }));
+              resolve();
+              return;
+            }
+            var picked = null;
+            for(var k=0;k<ports.length;k++){ if(ports[k].id === chosenId){ picked = ports[k]; break; } }
+            if(picked){
+              var existing = -1;
+              for(var j=0;j<el.__grantedPorts.length;j++){ if(el.__grantedPorts[j].__android && el.__grantedPorts[j].id === picked.id){ existing = j; break; } }
+              if(existing === -1){
+                el.__grantedPorts.push({ __android: true, id: picked.id, name: picked.name, kind: picked.kind, detail: picked.detail });
+                el.__selectedPortIndex = el.__grantedPorts.length - 1;
+              } else {
+                el.__selectedPortIndex = existing;
+              }
+            }
+            resolve();
+          });
+        });
+      }).catch(function(err){
+        el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(err && err.message || err) } }));
+      });
+    }
+    return navigator.serial.requestPort().then(function(port){
+      // Add it (de-duplicated) to the granted list and select it.
+      if(el.__grantedPorts.indexOf(port) === -1) el.__grantedPorts.push(port);
+      el.__selectedPortIndex = el.__grantedPorts.indexOf(port);
+    }).catch(function(err){
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(err && err.message || err) } }));
+    });
+  }
+  if(method === "ListPorts"){
+    if(android){
+      __wireAndroidSerial(android);
+      return android.listPorts({}).then(function(res){
+        var ports = (res && res.ports) || [];
+        el.__grantedPorts = ports.map(function(p){
+          return { __android: true, id: p.id, name: p.name, kind: p.kind, detail: p.detail };
+        });
+      }).catch(function(){});
+    }
+    return navigator.serial.getPorts().then(function(ports){
+      el.__grantedPorts = ports.slice();
+    }).catch(function(){});
+  }
+  if(method === "SelectPort"){
+    var i = parseInt(arg, 10);
+    if(!isNaN(i) && i >= 0 && i < el.__grantedPorts.length) el.__selectedPortIndex = i;
+    return;
+  }
+  if(method === "Open"){
+    // Optional first arg = port index to use.
+    if(arg !== undefined && arg !== null && arg !== ""){
+      var idx = parseInt(arg, 10);
+      if(!isNaN(idx) && idx >= 0 && idx < el.__grantedPorts.length) el.__selectedPortIndex = idx;
+    }
+    var port = el.__grantedPorts[el.__selectedPortIndex];
+    if(!port){
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: "No port selected. Call " + id + ".RequestPort first." } }));
+      return;
+    }
+    if(el.__serialPort){
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: "Port already open. Call " + id + ".Close first." } }));
+      return;
+    }
+    var opts = {
+      baudRate: parseInt(el.getAttribute("data-baud"), 10) || 9600,
+      dataBits: parseInt(el.getAttribute("data-databits"), 10) || 8,
+      stopBits: parseInt(el.getAttribute("data-stopbits"), 10) || 1,
+      parity:   el.getAttribute("data-parity") || "none",
+      flowControl: el.getAttribute("data-flowcontrol") || "none"
+    };
+    if(port.__android && android){
+      __wireAndroidSerial(android);
+      return android.open({
+        id: port.id, baudRate: opts.baudRate, dataBits: opts.dataBits,
+        stopBits: opts.stopBits, parity: opts.parity
+      }).then(function(){
+        el.__serialPort = port;
+        window.__androidSerialTargets[port.id] = el;
+        el.dispatchEvent(new CustomEvent("serialopen", { detail: {} }));
+      }).catch(function(err){
+        var msg = String(err && err.message || err);
+        el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: msg } }));
+      });
+    }
+    return port.open(opts).then(function(){
+      el.__serialPort = port;
+      el.dispatchEvent(new CustomEvent("serialopen", { detail: {} }));
+      __serialReadLoop(el);
+    }).catch(function(err){
+      // Typical messages: "Failed to open serial port." (often = busy /
+      // in use by another application), "Access denied.", "NetworkError".
+      var msg = String(err && err.message || err);
+      var busy = /open|busy|use|access|locked|NetworkError/i.test(msg);
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: msg, inUse: !!busy } }));
+    });
+  }
+  if(method === "Close"){
+    if(el.__serialPort && el.__serialPort.__android && android){
+      var pid = el.__serialPort.id;
+      el.__serialPort = null;
+      if(window.__androidSerialTargets) delete window.__androidSerialTargets[pid];
+      return android.close({ id: pid }).catch(function(err){
+        el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(err && err.message || err) } }));
+      }).finally(function(){
+        el.dispatchEvent(new CustomEvent("serialclose", { detail: {} }));
+      });
+    }
+    var doClose = async function(){
+      try {
+        if(el.__reader){ try { await el.__reader.cancel(); } catch(_e){} }
+        if(el.__serialPort){ await el.__serialPort.close(); }
+      } catch(err){
+        el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(err && err.message || err) } }));
+      } finally {
+        el.__serialPort = null;
+        el.__reader = null;
+        el.dispatchEvent(new CustomEvent("serialclose", { detail: {} }));
+      }
+    };
+    return doClose();
+  }
+  if(method === "Write" || method === "Send"){
+    var s = String(arg == null ? "" : arg);
+    if(el.__serialPort && el.__serialPort.__android && android){
+      var raw = "";
+      for(var a=0;a<s.length;a++) raw += String.fromCharCode(s.charCodeAt(a) & 0xff);
+      return android.write({ id: el.__serialPort.id, dataBase64: btoa(raw) }).catch(function(err){
+        el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(err && err.message || err) } }));
+      });
+    }
+    if(!el.__serialPort || !el.__serialPort.writable){
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: "Port not open." } }));
+      return;
+    }
+    var writer = el.__serialPort.writable.getWriter();
+    // Encode as latin1 (1:1 byte mapping) instead of UTF-8, so binary
+    // protocols like XMODEM don't get bytes >= 0x80 expanded into
+    // multi-byte UTF-8 sequences (which would corrupt CRC + payload).
+    var bytes = new Uint8Array(s.length);
+    for(var i=0;i<s.length;i++) bytes[i] = s.charCodeAt(i) & 0xff;
+    return writer.write(bytes).catch(function(err){
+      el.dispatchEvent(new CustomEvent("serialerror", { detail: { message: String(err && err.message || err) } }));
+    }).finally(function(){ try { writer.releaseLock(); } catch(_e){} });
+  }
+}
+
+// ============================================================
+//  Keyboard (global key capture) runtime
+// ============================================================
+// <div class="vb-keyboard"> is invisible at runtime. It listens for
+// keydown/keyup on the document and stores the last key name on
+// el.__lastKey, then dispatches "keypress" (VB KeyPress), "kbdown"
+// (VB KeyDown) and "kbup" (VB KeyUp) on itself so user-attached
+// handlers fire. el.__lastKey is returned by {id}.Text.
+// By default keys typed inside <input>/<textarea>/<select>/contentEditable
+// are IGNORED so the keyboard control does not steal normal typing;
+// set data-capture-inputs="1" to receive them too.
+function __initKeyboard(el){
+  el.__lastKey = "";
+  function isFormField(t){
+    if(!t) return false;
+    if(t.isContentEditable) return true;
+    var tn = t.tagName;
+    return tn === "INPUT" || tn === "TEXTAREA" || tn === "SELECT";
+  }
+  function keyToText(k){
+    if(k === "Enter") return "\n";
+    if(k === "Tab") return "\t";
+    if(k === "Spacebar") return " ";
+    // Named keys like "Shift", "Control", "ArrowLeft", "F1", "Escape"...
+    // are multi-character — drop them so they don't leak into text.
+    if(k && k.length > 1) return "";
+    return k || "";
+  }
+  function handle(e, vbEvt){
+    if(el.getAttribute("data-enabled") === "0") return;
+    if(el.getAttribute("data-capture-inputs") !== "1" && isFormField(e.target)) return;
+    el.__lastKey = keyToText(e.key);
+    el.dispatchEvent(new CustomEvent(vbEvt, { detail: { key: e.key, code: e.code, ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey, meta: e.metaKey } }));
+  }
+  el.__kbDown = function(e){ handle(e, "keypress"); handle(e, "kbdown"); };
+  el.__kbUp   = function(e){ handle(e, "kbup"); };
+  document.addEventListener("keydown", el.__kbDown);
+  document.addEventListener("keyup", el.__kbUp);
+}
+
+
+var __formLoad={}, __formUnload={}, __formLoaded={}, __modalStack=[], __modalWait={}, __formZ=1000, __activeForm=null;
+function __formEl(n){ return document.getElementById("__form_"+n); }
+function __mainForm(){ return document.querySelector(".vb-window:not(.vb-subform)"); }
+function __rememberForm(el){ if(el) __activeForm=el; }
+function __defaultForm(){
+  if(__modalStack.length){ var modal=__formEl(__modalStack[__modalStack.length-1]); if(modal) return modal; }
+  if(__activeForm && document.contains(__activeForm) && __activeForm.style.display!=="none") return __activeForm;
+  return __mainForm();
+}
+document.addEventListener("mousedown", function(ev){
+  var w=ev.target && ev.target.closest && ev.target.closest(".vb-window"); __rememberForm(w);
+}, true);
+document.addEventListener("focusin", function(ev){
+  var w=ev.target && ev.target.closest && ev.target.closest(".vb-window"); __rememberForm(w);
+}, true);
+document.addEventListener("keydown", function(ev){
+  if(ev.key!=="Enter" || ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
+  var t=ev.target;
+  if(t && t.closest && t.closest("button,textarea,[contenteditable]:not([contenteditable='false']),.vb-terminal,.vb-menubar")) return;
+  var form=__defaultForm(); if(!form) return;
+  var buttons=form.querySelectorAll('.vb-btn[data-default="1"]'), button=null;
+  for(var i=0;i<buttons.length;i++){
+    var b=buttons[i];
+    if(!b.disabled && b.style.display!=="none" && b.style.pointerEvents!=="none"){ button=b; break; }
+  }
+  if(!button) return;
+  ev.preventDefault();
+  button.click();
+}, true);
+function __modalBg(){ return document.getElementById("__vb_modal_bg"); }
+function __syncModalBg(){
+  var bg=__modalBg(); if(!bg) return;
+  if(!__modalStack.length){ bg.style.display="none"; return; }
+  var top=__formEl(__modalStack[__modalStack.length-1]);
+  bg.style.display="block"; bg.style.zIndex=String((parseInt(top.style.zIndex,10)||1000)-1);
+}
+function __placeForm(el){
+  if(el.__placed) return; el.__placed=1;
+  var w=el.offsetWidth, h=el.offsetHeight;
+  var vw=window.innerWidth, vh=window.innerHeight;
+  el.style.left=Math.max(0,Math.round((vw-w)/2))+"px";
+  el.style.top=Math.max(0,Math.round((vh-h)/2))+"px";
+}
+function __showForm(n, modal){
+  var el=__formEl(n);
+  if(!el){ if(String(n).toLowerCase()==="form1") return Promise.resolve(); throw new Error("Form '"+n+"' not found"); }
+  el.style.display="block"; __placeForm(el); __rememberForm(el);
+  __formZ+=2; el.style.zIndex=String(__formZ);
+  var first=!__formLoaded[n]; __formLoaded[n]=1;
+  var p=null;
+  if(modal){
+    if(__modalStack.indexOf(n)<0) __modalStack.push(n);
+    p=new Promise(function(res){ (__modalWait[n]=__modalWait[n]||[]).push(res); });
+  }
+  __syncModalBg();
+  if(first && __formLoad[n]){ try{ __formLoad[n](); }catch(e){ __vbRuntimeError(n+".Load", e); } }
+  return p || Promise.resolve();
+}
+function __hideForm(n){
+  var el=__formEl(n);
+  if(!el){ if(String(n).toLowerCase()==="form1") __close(); return; }
+  el.style.display="none"; if(__activeForm===el) __activeForm=__mainForm();
+  var i=__modalStack.indexOf(n); if(i>=0) __modalStack.splice(i,1);
+  __syncModalBg();
+  var w=__modalWait[n]; __modalWait[n]=[]; if(w) w.forEach(function(r){ r(); });
+}
+function __closeForm(n){
+  if(!__formEl(n)){ if(String(n).toLowerCase()==="form1") __close(); return; }
+  if(__formLoaded[n] && __formUnload[n]){ try{ __formUnload[n](); }catch(e){ __vbRuntimeError(n+".Unload", e); } }
+  __formLoaded[n]=0;
+  __hideForm(n);
+}
+document.addEventListener("mousedown", function(ev){
+  var win=ev.target && ev.target.closest && ev.target.closest(".vb-subform");
+  if(!win) return;
+  if(__modalStack.length===0 || __modalStack[__modalStack.length-1]===win.getAttribute("data-form")){
+    if(__modalStack.indexOf(win.getAttribute("data-form"))<0){ __formZ+=2; win.style.zIndex=String(__formZ); __syncModalBg(); }
+  }
+  var tb=ev.target.closest(".vb-subform-tb");
+  if(!tb || ev.target.closest("button")) return;
+  ev.preventDefault();
+  var sx=ev.clientX, sy=ev.clientY, ox=win.offsetLeft, oy=win.offsetTop;
+  var k=window.__vbScale||1; // Android export scales the whole page to fit the screen
+  function mv(e){
+    var nx=ox+(e.clientX-sx)/k, ny=oy+(e.clientY-sy)/k;
+    nx=Math.max(-win.offsetWidth+60, Math.min(window.innerWidth/k-60, nx));
+    ny=Math.max(0, Math.min(window.innerHeight/k-30, ny));
+    win.style.left=nx+"px"; win.style.top=ny+"px";
+  }
+  function up(){ document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); }
+  document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up);
+});
+document.addEventListener("click", function(ev){
+  var t=ev.target; if(!t || !t.closest) return;
+  var chip=t.closest(".vb-dock-chip");
+  if(chip){ var cn=chip.getAttribute("data-form"); var cw=__formEl(cn); chip.remove(); if(cw){ cw.style.display=""; __rememberForm(cw); __formZ+=2; cw.style.zIndex=String(__formZ); } return; }
+  var b=t.closest(".vb-subform-close");
+  if(b){ __closeForm(b.getAttribute("data-form")); return; }
+  var sb=t.closest('.vb-subctl button[data-enabled="1"]');
+  if(!sb) return;
+  var n=sb.parentNode.getAttribute("data-form"), w=__formEl(n), act=sb.getAttribute("data-act");
+  if(!w) return;
+  if(act==="close"){ var oc=document.querySelector('.vb-dock-chip[data-form="'+n+'"]'); if(oc) oc.remove(); __closeForm(n); }
+  else if(act==="max"){
+    if(w.classList.toggle("vb-sub-max")){ w.dataset.rx=w.style.left; w.dataset.ry=w.style.top; w.style.left="0px"; w.style.top="0px"; }
+    else { w.style.left=w.dataset.rx||"40px"; w.style.top=w.dataset.ry||"40px"; }
+  } else if(act==="min"){
+    if(__modalStack.indexOf(n)>=0) return; // modal forms can't be minimised
+    w.style.display="none";
+    var d=document.getElementById("__vb_dock");
+    if(d && !d.querySelector('[data-form="'+n+'"]')){ var c=document.createElement("button"); c.type="button"; c.className="vb-dock-chip"; c.setAttribute("data-form",n); c.textContent=w.getAttribute("data-title")||n; d.appendChild(c); }
+  }
+});
+
+
+
+
+
+var __sndCtx=null;
+function __mkSound(){
+  var cur=null, vol=1, loop=false, source="";
+  function ac(){ if(!__sndCtx){ var C=window.AudioContext||window.webkitAudioContext; if(C) __sndCtx=new C(); } if(__sndCtx&&__sndCtx.state==="suspended") __sndCtx.resume(); return __sndCtx; }
+  var S={
+    Beep:function(f,ms){ f=Number(f)||880; ms=(ms===undefined)?200:Number(ms); var c=ac(); if(!c) return Promise.resolve();
+      var o=c.createOscillator(), g=c.createGain(), t=c.currentTime, d=Math.max(0.01,ms/1000);
+      o.type="square"; o.frequency.value=f; g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(0.25*vol,t+0.005); g.gain.setValueAtTime(0.25*vol,t+Math.max(0.006,d-0.01));
+      g.gain.linearRampToValueAtTime(0,t+d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+0.02);
+      return new Promise(function(r){ setTimeout(r,ms); }); },
+    Play:function(src){ if(src===undefined||src==="") src=source; if(!src) return; S.Stop(); try{ cur=new Audio(String(src)); cur.volume=vol; cur.loop=loop; var p=cur.play(); if(p&&p.catch) p.catch(function(e){ console.warn("Sound.Play failed:",e); }); }catch(e){ console.warn(e); } },
+    Stop:function(){ if(cur){ try{ cur.pause(); cur.currentTime=0; }catch(e){} cur=null; } },
+    Pause:function(){ if(cur) cur.pause(); },
+    Resume:function(){ if(cur) cur.play(); }
+  };
+  Object.defineProperty(S,"Volume",{get:function(){return vol;},set:function(v){ vol=Math.max(0,Math.min(1,Number(v))); if(cur) cur.volume=vol; }});
+  Object.defineProperty(S,"Loop",{get:function(){return loop;},set:function(v){ loop=!!v; if(cur) cur.loop=loop; }});
+  Object.defineProperty(S,"IsPlaying",{get:function(){return !!(cur&&!cur.paused&&!cur.ended);}});
+  Object.defineProperty(S,"Source",{get:function(){return source;},set:function(v){ source=String(v==null?"":v); }});
+  return S;
+}
+var Sound=__mkSound();
+var __snd={};
+document.addEventListener("DOMContentLoaded",function(){
+  document.querySelectorAll(".vb-sound").forEach(function(el){
+    var s=__mkSound(); s.Source=el.getAttribute("data-src")||""; s.Volume=Number(el.getAttribute("data-volume")||"1"); s.Loop=el.getAttribute("data-loop")==="1";
+    __snd[el.id]=s;
+    if(el.getAttribute("data-autoplay")==="1" && s.Source){
+      s.Play();
+      // Browsers block sound until the first click; retry once then.
+      var retry=function(){ if(!s.IsPlaying) s.Play(); document.removeEventListener("pointerdown",retry,true); };
+      document.addEventListener("pointerdown",retry,true);
+    }
+  });
+});
+
+
+
+
+
+function __gfx(id){
+  var cv=document.getElementById(id);
+  if(!cv || cv.tagName!=="CANVAS") throw new Error("'"+id+"' is not a Canvas control");
+  if(cv.__g) return cv.__g;
+  var ctx=cv.getContext("2d");
+  var st={fore:"#FFFFFF", pen:1, font:"Segoe UI", size:12, bold:false, italic:false};
+  function pen(){ ctx.strokeStyle=st.fore; ctx.fillStyle=st.fore; ctx.lineWidth=st.pen; }
+  function font(){ ctx.font=(st.italic?"italic ":"")+(st.bold?"bold ":"")+st.size+"px '"+st.font+"'"; ctx.textBaseline="top"; }
+  function n(v){ return Number(v)||0; }
+  function oval(x,y,w,h){ ctx.beginPath(); ctx.ellipse(n(x)+n(w)/2, n(y)+n(h)/2, Math.abs(n(w)/2), Math.abs(n(h)/2), 0, 0, Math.PI*2); }
+  function rr(x,y,w,h,r){ r=Math.min(n(r)||8, Math.abs(n(w))/2, Math.abs(n(h))/2); ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(n(x),n(y),n(w),n(h),r); else ctx.rect(n(x),n(y),n(w),n(h)); }
+  var g={
+    DrawLine:function(x1,y1,x2,y2){ pen(); ctx.beginPath(); ctx.moveTo(n(x1),n(y1)); ctx.lineTo(n(x2),n(y2)); ctx.stroke(); },
+    DrawRect:function(x,y,w,h){ pen(); ctx.strokeRect(n(x),n(y),n(w),n(h)); },
+    FillRect:function(x,y,w,h){ pen(); ctx.fillRect(n(x),n(y),n(w),n(h)); },
+    DrawRoundRect:function(x,y,w,h,r){ pen(); rr(x,y,w,h,r); ctx.stroke(); },
+    FillRoundRect:function(x,y,w,h,r){ pen(); rr(x,y,w,h,r); ctx.fill(); },
+    DrawOval:function(x,y,w,h){ pen(); oval(x,y,w,h); ctx.stroke(); },
+    FillOval:function(x,y,w,h){ pen(); oval(x,y,w,h); ctx.fill(); },
+    DrawText:function(t,x,y){ pen(); font(); ctx.fillText(String(t), n(x), n(y)); },
+    DrawPixel:function(x,y){ pen(); ctx.fillRect(n(x),n(y),1,1); },
+    // Grid lines over the whole canvas in the current ForeColor and PenWidth.
+    // offsetX/offsetY shift the grid (a moving strip chart); with majorEvery,
+    // every Nth line is full strength and the lines between are fainter.
+    DrawGrid:function(stepX,stepY,offX,offY,major){
+      stepX=n(stepX); stepY=(stepY===undefined||stepY===null||stepY==="")?stepX:n(stepY);
+      offX=n(offX); offY=n(offY); major=Math.floor(n(major));
+      pen();
+      var half=(Math.round(st.pen)%2)?0.5:0, alpha=ctx.globalAlpha;
+      function run(step,off,len,vertical){
+        if(!(step>=2)) return;
+        for(var k=Math.ceil(-off/step), p; (p=off+k*step)<len; k++){
+          ctx.globalAlpha=(major>1 && ((k%major)+major)%major!==0) ? alpha*0.4 : alpha;
+          var q=Math.round(p)+half;
+          ctx.beginPath();
+          if(vertical){ ctx.moveTo(q,0); ctx.lineTo(q,cv.height); } else { ctx.moveTo(0,q); ctx.lineTo(cv.width,q); }
+          ctx.stroke();
+        }
+      }
+      run(stepX,offX,cv.width,true); run(stepY,offY,cv.height,false);
+      ctx.globalAlpha=alpha;
+    },
+    TextWidth:function(t){ font(); return ctx.measureText(String(t)).width; },
+    Clear:function(){ ctx.clearRect(0,0,cv.width,cv.height); },
+    ClearRect:function(x,y,w,h){ ctx.clearRect(n(x),n(y),n(w),n(h)); },
+    Scroll:function(dx,dy){ dx=n(dx); dy=n(dy); var t=document.createElement("canvas"); t.width=cv.width; t.height=cv.height; t.getContext("2d").drawImage(cv,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.drawImage(t,dx,dy); },
+    Refresh:function(){ cv.dispatchEvent(new CustomEvent("vbpaint")); }
+  };
+  Object.defineProperties(g,{
+    ForeColor:{get:function(){return st.fore;},set:function(v){st.fore=String(v);}},
+    PenWidth:{get:function(){return st.pen;},set:function(v){st.pen=Math.max(1,n(v));}},
+    PenSize:{get:function(){return st.pen;},set:function(v){st.pen=Math.max(1,n(v));}},
+    TextFont:{get:function(){return st.font;},set:function(v){st.font=String(v);}},
+    TextSize:{get:function(){return st.size;},set:function(v){st.size=Math.max(1,n(v));}},
+    Bold:{get:function(){return st.bold;},set:function(v){st.bold=!!v;}},
+    Italic:{get:function(){return st.italic;},set:function(v){st.italic=!!v;}},
+    Width:{get:function(){return cv.width;}},
+    Height:{get:function(){return cv.height;}}
+  });
+  cv.__g=g; return g;
+}
+window.addEventListener("load", function(){
+  setTimeout(function(){ document.querySelectorAll("canvas.vb-gfx").forEach(function(c){ c.dispatchEvent(new CustomEvent("vbpaint")); }); }, 0);
+});
+
+
+var __drawGauge = function yk(t,e,n){var r=t.getContext("2d");if(r){var o=t.width,s=t.height,i=function(re,ue){var me=Number(re);return isFinite(me)&&re!==""&&re!==null&&re!==void 0?me:ue},a=function(re,ue){return re==null||re===""?ue:String(re)},l=function(re,ue){return re===void 0?ue:re===!0||re==="true"||re===1||re==="1"},c=i(e.min,0),d=i(e.max,100);d===c&&(d=c+1);var h=n===void 0?i(e.value,0):n,g=Math.max(Math.min(c,d),Math.min(Math.max(c,d),h)),u=(g-c)/(d-c),b=a(e.style,"Circular"),f=a(e.faceColor,"#1E293B"),v=a(e.rimColor,"#94A3B8"),m=a(e.needleColor,"#EF4444"),w=a(e.textColor,"#F8FAFC"),y=a(e.tickColor,w),S=a(e.normalColor,"#22C55E"),C=a(e.warningColor,"#EAB308"),A=a(e.dangerColor,"#EF4444"),R=l(e.showZones,!0),O=l(e.showTicks,!0),L=l(e.showLabels,!0),W=l(e.showValue,!0),q=Math.max(1,Math.round(i(e.majorTicks,5))),T=Math.max(0,Math.round(i(e.minorTicks,4))),D=Math.max(0,Math.min(6,Math.round(i(e.decimals,0)))),_=i(e.warningStart,NaN),N=i(e.dangerStart,NaN),$=a(e.units,""),F=a(e.caption,""),k=Math.max(0,i(e.rimWidth,3)),P=Math.max(1,i(e.needleWidth,3)),X=a(e.fontFamily,"Segoe UI"),z=function(re){return re.toFixed(D)},U=function(re){return Math.max(0,Math.min(1,(re-c)/(d-c)))},H=[],j=Math.abs(i(e.majorTickStep,0)),I=Math.abs(d-c);if(j>0&&I/j<=200)for(var K=d>=c?1:-1,V=j/(T+1),G=0;G*V<=I+1e-9;G++){var te=c+K*G*V;H.push([U(te),G%(T+1)===0])}else for(var se=q*(T+1),ie=0;ie<=se;ie++)H.push([ie/se,ie%(T+1)===0]);var ce=[];if(R){var we=isFinite(_)?U(_):isFinite(N)?U(N):1,E=isFinite(N)?U(N):1;(isFinite(_)||isFinite(N))&&(ce.push([0,we,S]),isFinite(_)&&ce.push([we,E,C]),isFinite(N)&&ce.push([E,1,A]))}var Z=function(re){for(var ue=ce.length-1;ue>=0;ue--)if(re>=ce[ue][0]&&ce[ue][1]>ce[ue][0])return ce[ue][2];return m},Q=[];l(e.showPeak,!1)&&Q.push([i(e.peakValue,c),a(e.peakColor,"#EF4444")]),l(e.showMinMax,!1)&&(Q.push([i(e.minMarker,c),a(e.minMarkerColor,"#3B82F6")]),Q.push([i(e.maxMarker,c),a(e.maxMarkerColor,"#EF4444")]));var B=function(re,ue,me,Ve,yt,Hr){var So=-Ve,xi=me;r.beginPath(),r.moveTo(re,ue),r.lineTo(re-me*yt+So*yt*.6,ue-Ve*yt+xi*yt*.6),r.lineTo(re-me*yt-So*yt*.6,ue-Ve*yt-xi*yt*.6),r.closePath(),r.fillStyle=Hr,r.fill(),r.lineWidth=1,r.strokeStyle="rgba(0,0,0,0.6)",r.stroke()};if(r.clearRect(0,0,o,s),r.textAlign="center",r.textBaseline="middle",b==="Digital"){r.fillStyle=f,r.fillRect(0,0,o,s),k&&(r.strokeStyle=v,r.lineWidth=k,r.strokeRect(k/2,k/2,o-k,s-k));var M=Math.max(10,Math.min(s*.5,o/Math.max(3,z(h).length*.65)));r.fillStyle=ce.length?Z(u):m,r.font="bold "+M+"px 'Consolas', monospace",r.fillText(z(h),o/2,s*(F?.52:.45)),r.fillStyle=w,r.font=Math.max(9,s*.12)+"px '"+X+"', sans-serif",F&&r.fillText(F,o/2,s*.16),$&&r.fillText($,o/2,s*.84);return}if(b==="LinearHorizontal"||b==="LinearVertical"){var J=b==="LinearVertical";r.fillStyle=f,r.fillRect(0,0,o,s),k&&(r.strokeStyle=v,r.lineWidth=k,r.strokeRect(k/2,k/2,o-k,s-k));var le=6+k,ae=F?16:0,ne=W||$?16:0,de,ve,he,pe;J?(he=Math.max(8,o*.28),de=L?o*.55-he/2:(o-he)/2,ve=le+ae,pe=s-ve-le-ne):(pe=Math.max(8,s*.28),ve=le+ae,de=le+4,he=o-de*2,L&&(pe=Math.min(pe,s-ve-le-ne-14))),pe=Math.max(4,pe),he=Math.max(4,he),r.fillStyle="rgba(0,0,0,0.35)",r.fillRect(de,ve,he,pe);for(var Me=0;Me<ce.length;Me++)r.fillStyle=ce[Me][2],r.globalAlpha=.35,J?r.fillRect(de,ve+pe*(1-ce[Me][1]),he,pe*(ce[Me][1]-ce[Me][0])):r.fillRect(de+he*ce[Me][0],ve,he*(ce[Me][1]-ce[Me][0]),pe),r.globalAlpha=1;r.fillStyle=ce.length?Z(u):m,J?r.fillRect(de,ve+pe*(1-u),he,pe*u):r.fillRect(de,ve,he*u,pe),r.fillStyle=y,r.strokeStyle=y,r.lineWidth=1,r.font=Math.max(8,Math.min(11,(J?s:o)/18))+"px '"+X+"', sans-serif";for(var De=0;De<H.length;De++){var Tt=H[De][0],Ft=H[De][1],it=Ft?6:3;if(J){var Dt=ve+pe*(1-Tt);O&&(r.beginPath(),r.moveTo(de-2,Dt),r.lineTo(de-2-it,Dt),r.stroke()),L&&Ft&&(r.textAlign="right",r.fillText(z(c+(d-c)*Tt),de-10,Dt))}else{var et=de+he*Tt;O&&(r.beginPath(),r.moveTo(et,ve+pe+2),r.lineTo(et,ve+pe+2+it),r.stroke()),L&&Ft&&(r.textAlign="center",r.fillText(z(c+(d-c)*Tt),et,ve+pe+14))}}for(var Nt=0;Nt<Q.length;Nt++){var Ze=U(Q[Nt][0]),ht=Math.max(5,(J?he:pe)*.45);J?B(de+he+1,ve+pe*(1-Ze),-1,0,ht,Q[Nt][1]):B(de+he*Ze,ve-1,0,1,ht,Q[Nt][1])}r.textAlign="center",r.fillStyle=w,r.font="bold "+Math.max(9,Math.min(13,o/10))+"px '"+X+"', sans-serif",F&&r.fillText(F,o/2,le+6),(W||$)&&r.fillText((W?z(h):"")+($?" "+$:""),o/2,s-le-6);return}var nn=b==="Semicircle",sr=nn?Math.PI:Math.PI*.75,Tn=nn?Math.PI:Math.PI*1.5,gt=o/2,at=nn?s*.78:s/2,vt=nn?Math.min(o/2,s*.74)-2:Math.min(o,s)/2-2;if(!(vt<8)){r.beginPath(),nn?(r.arc(gt,at,vt,Math.PI,0),r.lineTo(gt+vt,at+vt*.18),r.lineTo(gt-vt,at+vt*.18),r.closePath()):r.arc(gt,at,vt,0,Math.PI*2),r.fillStyle=f,r.fill(),k&&(r.strokeStyle=v,r.lineWidth=k,r.stroke());for(var Ue=vt-k-4,_s=Math.max(3,Ue*.09),Pe=0;Pe<ce.length;Pe++)ce[Pe][1]<=ce[Pe][0]||(r.beginPath(),r.strokeStyle=ce[Pe][2],r.lineWidth=_s,r.arc(gt,at,Ue-_s/2,sr+Tn*ce[Pe][0],sr+Tn*ce[Pe][1]),r.stroke());r.strokeStyle=y,r.fillStyle=y,r.font=Math.max(8,vt*.13)+"px '"+X+"', sans-serif";for(var Fe=0;Fe<H.length;Fe++){var nt=H[Fe][0],jt=sr+Tn*nt,zt=H[Fe][1],hn=Math.cos(jt),fn=Math.sin(jt);if(O){var Ut=zt?Ue*.14:Ue*.07;r.lineWidth=zt?2:1,r.beginPath(),r.moveTo(gt+hn*Ue,at+fn*Ue),r.lineTo(gt+hn*(Ue-Ut),at+fn*(Ue-Ut)),r.stroke()}L&&zt&&r.fillText(z(c+(d-c)*nt),gt+hn*Ue*.7,at+fn*Ue*.7)}r.fillStyle=w,F&&(r.font="bold "+Math.max(9,vt*.13)+"px '"+X+"', sans-serif",r.fillText(F,gt,nn?at-Ue*.45:at-Ue*.35)),(W||$)&&(r.font="bold "+Math.max(10,vt*.18)+"px '"+X+"', sans-serif",r.fillText((W?z(h):"")+($?" "+$:""),gt,nn?at-Ue*.18:at+Ue*.45));for(var pn=a(e.markerStyle,"Arrow"),Er=Ue-(ce.length?_s:0)-1,xo=0;xo<Q.length;xo++){var wi=sr+Tn*U(Q[xo][0]),ks=Math.cos(wi),Vr=Math.sin(wi),zc=Math.max(6,Ue*.13),Cs=Q[xo][1];if(pn==="Line"){var Uc=Math.max(5,Ue*.12);r.strokeStyle=Cs,r.lineWidth=Math.max(2,Ue*.03),r.lineCap="round",r.beginPath(),r.moveTo(gt+ks*Er,at+Vr*Er),r.lineTo(gt+ks*(Er-Uc),at+Vr*(Er-Uc)),r.stroke(),r.lineCap="butt"}else if(pn==="Dot"){var Y=Math.max(2.5,Ue*.04);r.beginPath(),r.arc(gt+ks*(Er-Y-1),at+Vr*(Er-Y-1),Y,0,Math.PI*2),r.fillStyle=Cs,r.fill(),r.lineWidth=1,r.strokeStyle="rgba(0,0,0,0.6)",r.stroke()}else B(gt+ks*Er,at+Vr*Er,ks,Vr,zc,Cs)}var oe=sr+Tn*u;r.strokeStyle=m,r.lineWidth=P,r.lineCap="round",r.beginPath(),r.moveTo(gt-Math.cos(oe)*Ue*.12,at-Math.sin(oe)*Ue*.12),r.lineTo(gt+Math.cos(oe)*Ue*.86,at+Math.sin(oe)*Ue*.86),r.stroke(),r.lineCap="butt",r.beginPath(),r.arc(gt,at,Math.max(3,Ue*.07),0,Math.PI*2),r.fillStyle=v,r.fill()}}};
+function __gaugeInit(cv){
+  if(cv.__gauge) return cv.__gauge;
+  var p = {}; try { p = JSON.parse(cv.getAttribute("data-gauge") || "{}"); } catch(e){}
+  var shown = Number(p.value) || 0, raf = 0;
+  function key(prop){ prop = String(prop); if(prop === "Text") return "caption"; if(prop === "Color") return "needleColor"; if(prop === "BackColor") return "faceColor"; if(prop === "ForeColor") return "textColor"; return prop.charAt(0).toLowerCase() + prop.slice(1); }
+  function redraw(){ __drawGauge(cv, p, shown); }
+  var g = {
+    p: p,
+    get: function(prop){ var k = key(prop); if(k === "visible") return cv.style.display !== "none"; return p[k]; },
+    set: function(prop, v){
+      var k = key(prop);
+      if(k === "visible"){ cv.style.display = v ? "" : "none"; return; }
+      if(k === "value" || k === "min" || k === "max" || k === "warningStart" || k === "dangerStart" || k === "majorTicks" || k === "majorTickStep" || k === "minorTicks" || k === "decimals" || k === "rimWidth" || k === "needleWidth" || k === "peakValue" || k === "minMarker" || k === "maxMarker") v = Number(v) || 0;
+      p[k] = v;
+      if(k === "value" && (p.autoTrack === true || p.autoTrack === "true")){
+        var nv = Number(v);
+        if(!p.__tracked){ p.peakValue = nv; p.minMarker = nv; p.maxMarker = nv; p.__tracked = true; }
+        if(nv > Number(p.peakValue)) p.peakValue = nv;
+        if(nv > Number(p.maxMarker)) p.maxMarker = nv;
+        if(nv < Number(p.minMarker)) p.minMarker = nv;
+      }
+      if(k === "value" && (p.animate === true || p.animate === "true")){
+        var from = shown, to = Number(v), t0 = performance.now(); cancelAnimationFrame(raf);
+        (function step(t){ var f = Math.min(1, (t - t0) / 300); f = 1 - Math.pow(1 - f, 3); shown = from + (to - from) * f; redraw(); if(f < 1) raf = requestAnimationFrame(step); })(t0);
+        return;
+      }
+      if(k === "value") shown = Number(v);
+      redraw();
+    }
+  };
+  cv.__gauge = g; redraw(); return g;
+}
+document.addEventListener("DOMContentLoaded", function(){ document.querySelectorAll("canvas.vb-gauge").forEach(__gaugeInit); });
+
+
+
+window.__vbRuntimeError = function(where, e){
+  try { console.error(where, e); } catch(_e){}
+  var msg = (e && e.message) ? e.message : String(e);
+  if(window.__vbDebug) window.__vbDebug.error(where, msg);
+  var box = document.getElementById("__vb_err_box");
+  if(!box){
+    box = document.createElement("div");
+    box.id = "__vb_err_box";
+    document.body.appendChild(box);
+  }
+  var row = document.createElement("div");
+  row.className = "vb-runtime-error";
+  row.setAttribute("role", "alert");
+  var heading = document.createElement("strong");
+  heading.textContent = "\u26a0 Runtime error in " + where;
+  row.appendChild(heading);
+  var detail = document.createElement("div");
+  detail.textContent = msg;
+  row.appendChild(detail);
+  var x = document.createElement("button");
+  x.type = "button";
+  x.setAttribute("aria-label", "Dismiss runtime error");
+  x.title = "Dismiss runtime error";
+  x.textContent = "\u00d7";
+  x.onclick = function(){ row.remove(); };
+  row.appendChild(x);
+  box.appendChild(row);
+  while(box.children.length > 3) box.removeChild(box.firstChild);
+};
+window.addEventListener("unhandledrejection", function(ev){ window.__vbRuntimeError("app", ev.reason); });
+
+(function(){
+let max = 0, n = 0, p = 0, z, m = 0, mm = 0, t = 0, tt;
+document.addEventListener("DOMContentLoaded", async function(){
+try{
+// Runs once when the form is shown
+// alert("Welcome");
+if (typeof max === "undefined") max = 0;
+max=100000000
+__set("Label6", "Text", "warte auf Eingabe...");
+}catch(e){__vbRuntimeError("Form.Load", e);}
+});
+(function(){var el=__$("TextBox1"); if(el) el.addEventListener("input", async function(event){
+try{
+// Runs whenever the text in TextBox1 changes
+//Dim v
+//v = __get("TextBox1","Text")
+// alert(v);
+__set("Label6", "Text", "warte auf Eingabe...");
+}catch(e){__vbRuntimeError("TextBox1.Change", e);}
+});})();
+(function(){var el=__$("Button1"); if(el) el.addEventListener("click", async function(event){
+try{
+// Runs when the user clicks Button1
+if (typeof n === "undefined") n = 0;
+if (typeof p === "undefined") p = 0;
+z = [];
+if (typeof m === "undefined") m = 0;
+if (typeof mm === "undefined") mm = 0;
+if (typeof t === "undefined") t = 0;
+/* shared tt */
+__set("Label6", "Text", "rechne...");
+m=__val(__get("TextBox1","Text"))
+if (m<2) {
+ m=2
+} else if (m>max) {
+ m=max
+}
+
+// JavaScript
+t=new Date().getTime()
+// End JavaScript
+
+__set("TextBox1", "Text", __str(m));
+for (let n = 2; n <= m; n++) {
+ z[n]=0
+}
+mm=Math.sqrt(m)
+for (let n = 2; n <= mm; n++) {
+ if (z[n]===0) {
+for (let p = n*n; p <= m; p += n) {
+   z[p]=1
+}
+}
+}
+p=0
+for (let n = 2; n <= m; n++) {
+ if (z[n]===0) {
+  p=p+1
+}
+}
+__set("Label5", "Text", __str(t));
+
+// JavaScript
+t=new Date().getTime()-t
+// End JavaScript
+
+tt=t/1000
+__set("Label3", "Text", __str(p));
+__set("Label5", "Text", __str(tt));
+__set("Label6", "Text", "fertig.");
+
+}catch(e){__vbRuntimeError("Button1.Click", e);}
+});})();
+(function(){var el=__$("Button2"); if(el) el.addEventListener("click", async function(event){
+try{
+// Runs when the user clicks Button2
+//alert("You clicked Button2");
+__close()
+}catch(e){__vbRuntimeError("Button2.Click", e);}
+});})();
+(function(){var el=__$("Button3"); if(el) el.addEventListener("click", async function(event){
+try{
+// Runs when the user clicks Button1
+if (typeof n === "undefined") n = 0;
+if (typeof p === "undefined") p = 0;
+z = [];
+if (typeof m === "undefined") m = 0;
+if (typeof mm === "undefined") mm = 0;
+if (typeof t === "undefined") t = 0;
+/* shared tt */
+__set("Label6", "Text", "rechne...");
+m=__val(__get("TextBox1","Text"))
+if (m<2) {
+ m=2
+} else if (m>max) {
+ m=max
+}
+
+__set("TextBox1", "Text", __str(m));
+mm=Math.sqrt(m)
+
+// JavaScript
+t=new Date().getTime()
+for(n=2;n<=m;n++){z[n]=0}
+for(n=2;n<=mm;n++){
+  if(z[n]==0){
+    for(p=n*n;p<=m;p=p+n){z[p]=1}
+}
+}
+p=0
+for(n=2;n<=m;n++){
+  if(z[n]==0){p++}
+}
+t=new Date().getTime()-t
+// End JavaScript
+
+tt=t/1000
+__set("Label5", "Text", __str(tt));
+__set("Label3", "Text", __str(p));
+__set("Label6", "Text", "fertig.");
+}catch(e){__vbRuntimeError("Button3.Click", e);}
+});})();
+})();
+
+</script>
+</body></html>
